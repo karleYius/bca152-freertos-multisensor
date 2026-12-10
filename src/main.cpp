@@ -23,34 +23,34 @@
  * GPIO / HARDWARE CONFIGURATION
  * ========================================================= */
 
-#define DHT22_GPIO               GPIO_NUM_4
+#define DHT22_GPIO                 GPIO_NUM_4
 
-#define LDR_CHANNEL              ADC_CHANNEL_6
-#define LDR_GPIO                 GPIO_NUM_34
+#define LDR_CHANNEL                ADC_CHANNEL_6
+#define LDR_GPIO                   GPIO_NUM_34
 
-#define I2C_SDA_GPIO             GPIO_NUM_21
-#define I2C_SCL_GPIO             GPIO_NUM_22
-#define OLED_I2C_ADDRESS         0x3C
+#define I2C_SDA_GPIO               GPIO_NUM_21
+#define I2C_SCL_GPIO               GPIO_NUM_22
+#define OLED_I2C_ADDRESS           0x3C
 
 /* Rotary Encoder */
-#define ENCODER_CLK_GPIO         GPIO_NUM_18
-#define ENCODER_DT_GPIO          GPIO_NUM_19
-#define ENCODER_SW_GPIO          GPIO_NUM_23
+#define ENCODER_CLK_GPIO           GPIO_NUM_18
+#define ENCODER_DT_GPIO            GPIO_NUM_19
+#define ENCODER_SW_GPIO            GPIO_NUM_23
 
 /* PIR Motion Sensor */
-#define PIR_GPIO                 GPIO_NUM_27
+#define PIR_GPIO                   GPIO_NUM_27
 
 
 /* =========================================================
  * TIMING
  * ========================================================= */
 
-#define SENSOR_INTERVAL_MS       2000
-#define MOTION_CHECK_INTERVAL_MS 100
-#define ENCODER_CHECK_INTERVAL_MS 5
+#define SENSOR_INTERVAL_MS         2000
+#define MOTION_CHECK_INTERVAL_MS   100
+#define ENCODER_CHECK_INTERVAL_MS  10
 
 /* Laboratory testing timeout */
-#define INACTIVITY_TIMEOUT_MS    15000
+#define INACTIVITY_TIMEOUT_MS      15000
 
 
 /* =========================================================
@@ -478,6 +478,11 @@ extern "C" void app_main()
 
     /* =====================================================
      * START SENSOR TASK
+     *
+     * PART XII — PRIORITY 2
+     *
+     * Sensor readings are periodic and can tolerate
+     * some scheduling delay.
      * ===================================================== */
 
     BaseType_t sensor_result =
@@ -486,7 +491,7 @@ extern "C" void app_main()
             "SensorTask",
             4096,
             NULL,
-            5,
+            2,
             NULL
         );
 
@@ -504,6 +509,11 @@ extern "C" void app_main()
 
     /* =====================================================
      * START INPUT TASK
+     *
+     * PART XII — PRIORITY 3
+     *
+     * Rotary encoder input should respond promptly
+     * to user interaction.
      * ===================================================== */
 
     BaseType_t input_result =
@@ -512,7 +522,7 @@ extern "C" void app_main()
             "InputTask",
             4096,
             NULL,
-            5,
+            3,
             NULL
         );
 
@@ -530,6 +540,11 @@ extern "C" void app_main()
 
     /* =====================================================
      * START DISPLAY TASK
+     *
+     * PART XII — PRIORITY 1
+     *
+     * OLED updates are less time-sensitive and can
+     * tolerate some scheduling delay.
      * ===================================================== */
 
     BaseType_t display_result =
@@ -538,7 +553,7 @@ extern "C" void app_main()
             "DisplayTask",
             4096,
             NULL,
-            4,
+            1,
             NULL
         );
 
@@ -556,6 +571,11 @@ extern "C" void app_main()
 
     /* =====================================================
      * START MOTION TASK
+     *
+     * PART XII — PRIORITY 3
+     *
+     * Motion detection should respond promptly so that
+     * the system can react quickly to movement.
      * ===================================================== */
 
     BaseType_t motion_result =
@@ -564,7 +584,7 @@ extern "C" void app_main()
             "MotionTask",
             4096,
             NULL,
-            6,
+            3,
             NULL
         );
 
@@ -597,6 +617,9 @@ extern "C" void app_main()
  * - Send SensorData to queue
  * - Signal EVENT_ALARM
  * - Run periodically using vTaskDelayUntil()
+ *
+ * PART XII PRIORITY:
+ *     2
  * ========================================================= */
 
 static void sensor_task(
@@ -882,6 +905,9 @@ static void sensor_task(
  * - Maintain ACTIVE / INACTIVE state
  * - Produce/clear EVENT_ACTIVE
  * - Restore ACTIVE when motion is detected
+ *
+ * PART XII PRIORITY:
+ *     3
  * ========================================================= */
 
 static void motion_task(
@@ -1119,6 +1145,9 @@ static void motion_task(
  * TEMPERATURE
  *
  * Encoder is active only while the system is ACTIVE.
+ *
+ * PART XII PRIORITY:
+ *     3
  * ========================================================= */
 
 static void input_task(
@@ -1199,7 +1228,8 @@ static void input_task(
 
                 if (dt == 1)
                 {
-                    const char *modeName = "UNKNOWN";
+                    const char *modeName =
+                        "UNKNOWN";
 
 
                     if (
@@ -1269,7 +1299,8 @@ static void input_task(
 
                 else
                 {
-                    const char *modeName = "UNKNOWN";
+                    const char *modeName =
+                        "UNKNOWN";
 
 
                     if (
@@ -1362,6 +1393,9 @@ static void input_task(
  * - Consume SensorData queue
  * - Consume/observe Event Group
  * - Turn display off while INACTIVE
+ *
+ * PART XII PRIORITY:
+ *     1
  * ========================================================= */
 
 static void display_task(
@@ -1781,7 +1815,7 @@ static void display_task(
 
             /*
              * activeEvent is intentionally read so that
-             * EVENT_ACTIVE is a meaningful consumed/observed
+             * EVENT_ACTIVE is a meaningful observed
              * system-state signal.
              */
 
