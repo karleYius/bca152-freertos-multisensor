@@ -2,6 +2,7 @@
 #define SSD1306_H
 
 #include <stdint.h>
+#include <stdbool.h>
 
 #include "driver/i2c_master.h"
 #include "esp_err.h"
@@ -30,6 +31,7 @@ esp_err_t ssd1306_write_text(
 );
 
 esp_err_t ssd1306_update(void);
+esp_err_t ssd1306_set_power(bool enabled);
 
 #ifdef __cplusplus
 }

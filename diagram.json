@@ -26,7 +26,8 @@
       "top": -111.2,
       "left": -84.18,
       "attrs": {}
-    }
+    },
+    { "type": "wokwi-buzzer", "id": "buzzer1", "top": -160, "left": 300, "attrs": {} }
   ],
   "connections": [
     [ "esp:TX", "$serialMonitor:RX", "", [] ],
@@ -48,7 +49,9 @@
     [ "encoder1:DT", "esp:19", "green", [ "h76.8", "v19.3" ] ],
     [ "pir1:OUT", "esp:27", "green", [ "v0" ] ],
     [ "pir1:GND", "esp:GND.1", "black", [ "v0" ] ],
-    [ "pir1:VCC", "esp:3V3", "red", [ "v0" ] ]
+    [ "pir1:VCC", "esp:3V3", "red", [ "v0" ] ],
+    [ "buzzer1:1", "esp:GND.2", "black", [] ],
+    [ "buzzer1:2", "esp:25", "green", [] ]
   ],
   "dependencies": {}
 }

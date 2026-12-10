@@ -17,6 +17,8 @@ static uint8_t display_buffer[
  * Each character is 5 columns wide.
  */
 static const uint8_t font_5x7[][5] = {
+    ['%' - 32] = {0x23, 0x13, 0x08, 0x64, 0x62},
+    ['-' - 32] = {0x08, 0x08, 0x08, 0x08, 0x08},
 
     /* Space */
     [0] = {0x00, 0x00, 0x00, 0x00, 0x00},
@@ -155,6 +157,11 @@ static esp_err_t ssd1306_command(uint8_t command)
     );
 }
 
+esp_err_t ssd1306_set_power(bool enabled)
+{
+    return ssd1306_command(enabled ? 0xAF : 0xAE);
+}
+
 
 /*
  * Initialize the SSD1306 OLED.
@@ -183,57 +190,20 @@ esp_err_t ssd1306_init(
 
     /* SSD1306 initialization commands */
 
-    ssd1306_command(0xAE); // Display OFF
-
-    ssd1306_command(0xD5); // Set display clock
-    ssd1306_command(0x80);
-
-    ssd1306_command(0xA8); // Multiplex ratio
-    ssd1306_command(0x3F);
-
-    ssd1306_command(0xD3); // Display offset
-    ssd1306_command(0x00);
-
-    ssd1306_command(0x40); // Start line
-
-    ssd1306_command(0x8D); // Charge pump
-    ssd1306_command(0x14);
-
-    ssd1306_command(0x20); // Memory addressing mode
-    ssd1306_command(0x00);
-
-    ssd1306_command(0xA1); // Segment remap
-    ssd1306_command(0xC8); // COM scan direction
-
-    ssd1306_command(0xDA); // COM pins
-    ssd1306_command(0x12);
-
-    ssd1306_command(0x81); // Contrast
-    ssd1306_command(0x7F);
-
-    ssd1306_command(0xD9); // Pre-charge
-    ssd1306_command(0xF1);
-
-    ssd1306_command(0xDB); // VCOMH
-    ssd1306_command(0x40);
-
-    ssd1306_command(0xA4); // Display follows RAM
-    ssd1306_command(0xA6); // Normal display
-
-    ssd1306_command(0xAF); // Display ON
-
-    /* Clear display buffer */
-
-    memset(
-        display_buffer,
-        0,
-        sizeof(display_buffer)
-    );
-
-    cursor_x = 0;
-    cursor_y = 0;
-
-    return ssd1306_update();
+    static const uint8_t commands[] = {
+        0xAE, 0xD5, 0x80, 0xA8, 0x3F, 0xD3, 0x00, 0x40, 0x8D, 0x14,
+        0x20, 0x02, // Page mode matches the B0/column commands used in update().
+        0xA1, 0xC8, 0xDA, 0x12, 0x81, 0x7F, 0xD9, 0xF1, 0xDB, 0x40, 0xA4, 0xA6,
+    };
+    for (size_t i = 0; i < sizeof(commands); ++i) {
+        result = ssd1306_command(commands[i]);
+        if (result != ESP_OK) {
+            return result;
+        }
+    }
+    ssd1306_clear();
+    result = ssd1306_update();
+    return result == ESP_OK ? ssd1306_set_power(true) : result;
 }
 
 
@@ -292,6 +262,9 @@ esp_err_t ssd1306_write_text(
 
     while (*text)
     {
+        if (cursor_y >= SSD1306_HEIGHT / 8) {
+            break;
+        }
         char character = *text;
 
         /*
@@ -309,7 +282,7 @@ esp_err_t ssd1306_write_text(
         /*
          * Ignore unsupported characters.
          */
-        if (character < 32 || character > 90)
+        if (character < 32 || (size_t)(character - 32) >= sizeof(font_5x7) / sizeof(font_5x7[0]))
         {
             text++;
             continue;
@@ -325,7 +298,7 @@ esp_err_t ssd1306_write_text(
          * Move to the next line if there
          * is not enough horizontal space.
          */
-        if (cursor_x + 6 >= SSD1306_WIDTH)
+        if (cursor_x + 5 > SSD1306_WIDTH)
         {
             cursor_x = 0;
             cursor_y++;
