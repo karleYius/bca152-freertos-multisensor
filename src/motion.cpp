@@ -1,4 +1,6 @@
-#include "monitor.h"
+#include "motion.h"
+#include "rtos_objects.h"
+#include "system_state.h"
 
 void motionTask(void *)
 {

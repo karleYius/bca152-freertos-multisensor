@@ -1,5 +1,7 @@
 #include <unity.h>
-#include "monitor_logic.h"
+#include "alarm.h"
+#include "input.h"
+#include "system_state.h"
 
 void setUp() {}
 void tearDown() {}

@@ -1,4 +1,29 @@
-#include "monitor.h"
+#include "input.h"
+
+DisplayMode nextDisplayMode(DisplayMode mode)
+{
+    switch (mode) {
+        case DisplayMode::TEMPERATURE: return DisplayMode::HUMIDITY;
+        case DisplayMode::HUMIDITY: return DisplayMode::LIGHT;
+        case DisplayMode::LIGHT: return DisplayMode::MOTION;
+        case DisplayMode::MOTION: return DisplayMode::TEMPERATURE;
+    }
+    return DisplayMode::TEMPERATURE;
+}
+
+DisplayMode previousDisplayMode(DisplayMode mode)
+{
+    switch (mode) {
+        case DisplayMode::TEMPERATURE: return DisplayMode::MOTION;
+        case DisplayMode::MOTION: return DisplayMode::LIGHT;
+        case DisplayMode::LIGHT: return DisplayMode::HUMIDITY;
+        case DisplayMode::HUMIDITY: return DisplayMode::TEMPERATURE;
+    }
+    return DisplayMode::TEMPERATURE;
+}
+
+#ifdef ESP_PLATFORM
+#include "rtos_objects.h"
 
 namespace {
 constexpr TickType_t POLL = pdMS_TO_TICKS(10);
@@ -34,3 +59,4 @@ void inputTask(void *)
 #endif
     }
 }
+#endif

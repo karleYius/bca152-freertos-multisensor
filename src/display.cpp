@@ -1,4 +1,5 @@
-#include "monitor.h"
+#include "display.h"
+#include "rtos_objects.h"
 #include "ssd1306.h"
 
 #include <cstdio>

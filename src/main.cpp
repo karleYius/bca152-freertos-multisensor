@@ -1,4 +1,7 @@
-#include "monitor.h"
+#include "rtos_objects.h"
+#include "alarm.h"
+#include "input.h"
+#include "motion.h"
 #include "ssd1306.h"
 #include "driver/i2c_master.h"
 
@@ -47,14 +50,7 @@ void startTask(TaskFunction_t function, const char *name, UBaseType_t priority,
 extern "C" void app_main()
 {
     initHardware();
-    monitor.displaySamples = xQueueCreate(1, sizeof(SensorData));
-    monitor.alarmSamples = xQueueCreate(1, sizeof(TemperatureSample));
-    monitor.events = xEventGroupCreate();
-    monitor.stateMutex = xSemaphoreCreateMutex();
-    monitor.serialMutex = xSemaphoreCreateMutex();
-    ESP_ERROR_CHECK(monitor.displaySamples && monitor.alarmSamples && monitor.events &&
-                    monitor.stateMutex && monitor.serialMutex ? ESP_OK : ESP_ERR_NO_MEM);
-    monitor.mode = DisplayMode::TEMPERATURE;
+    initRtosObjects();
 
     startTask(displayTask, "DisplayTask", 1, &monitor.display);
     startTask(sensorTask, "SensorTask", 2);

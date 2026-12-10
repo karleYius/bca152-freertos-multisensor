@@ -1,4 +1,30 @@
-#include "monitor.h"
+#include "alarm.h"
+
+static constexpr float LOW_TEMPERATURE_LIMIT = 18.0f;
+static constexpr float HIGH_TEMPERATURE_LIMIT = 30.0f;
+
+AlarmState evaluateTemperature(float temperature)
+{
+    if (temperature < LOW_TEMPERATURE_LIMIT)
+    {
+        return AlarmState::LOW_TEMPERATURE;
+    }
+
+    if (temperature > HIGH_TEMPERATURE_LIMIT)
+    {
+        return AlarmState::HIGH_TEMPERATURE;
+    }
+
+    return AlarmState::NORMAL;
+}
+
+AlarmState evaluateMeasurement(bool valid, float temperature)
+{
+    return valid ? evaluateTemperature(temperature) : AlarmState::NORMAL;
+}
+
+#ifdef ESP_PLATFORM
+#include "rtos_objects.h"
 #include "driver/ledc.h"
 
 namespace {
@@ -60,3 +86,4 @@ void alarmTask(void *)
         priorValid = sample.valid;
     }
 }
+#endif

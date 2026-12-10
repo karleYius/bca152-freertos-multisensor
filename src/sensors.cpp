@@ -1,4 +1,5 @@
-#include "monitor.h"
+#include "sensors.h"
+#include "rtos_objects.h"
 #include "dht22.h"
 
 void sensorTask(void *)
