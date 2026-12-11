@@ -28,7 +28,7 @@ Save the full circuit and one finished-system capture using the filenames in [th
 
 ## Fault runtime evidence
 
-These observations were made on the isolated EX-01 image. The default FT and RG rows above retain their individual statuses.
+These observations were made on isolated fault images. The default FT and RG rows above retain their individual statuses.
 
 | Check | Actual observation | Status | Evidence |
 |---|---|---|---|
@@ -36,3 +36,5 @@ These observations were made on the isolated EX-01 image. The default FT and RG 
 | EX-01 initial encoder | Navigation initially worked. | PASS | Student observation |
 | EX-01 sleep and wake | OLED inactivity sleep and PIR wake worked. | PASS | Student observation |
 | EX-01 extended execution | Task watchdog named IDLE1 on CPU 1, with InputTask running there. The simulator later became unresponsive. | FAULT SUCCESSFULLY DEMONSTRATED | [Student serial excerpt](fault-experiments.md#ex-01-runtime-evidence). Original logs and screenshots unavailable for inspection. |
+| EX-02 sensor, encoder, sleep and wake | Sensor updates, encoder navigation, OLED sleep and PIR wake all worked. | PASS | [Student-confirmed recording review](fault-experiments.md#ex-02-runtime-evidence) |
+| EX-02 serial and stability | Serial responsiveness was normal. No noticeable functional difference, watchdog warning or unexpected reset was observed. The student corrected the earlier watchdog report. | FUNCTIONAL CHECKS PASSED — NO WATCHDOG OBSERVED DURING RECORDED TEST | [Student-confirmed recording review](fault-experiments.md#ex-02-runtime-evidence). Recording unavailable for independent inspection. |
