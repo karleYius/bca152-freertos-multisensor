@@ -43,7 +43,32 @@ flowchart LR
     ESP32 --> Buzzer
 ```
 
-The ESP32 reads four input devices and drives the OLED and piezo. [Architecture source](docs/images/system.mmd)
+The ESP32 gathers room readings and user input, then uses that information to update the display and control the alarm. [Architecture source](docs/images/system.mmd)
+
+**Hardware layer**
+
+The DHT22 driver decodes timed pulses on a single GPIO data line to obtain temperature and humidity. The ESP32's ADC reads the LDR module's analog output as a relative light level. The PIR reports motion through a digital GPIO input, and the firmware reads the rotary encoder's CLK and DT signals to determine which way it turned. The ESP32 sends commands and display data to the SSD1306 over I²C and drives the piezo buzzer with a PWM signal.
+
+**Firmware layer**
+
+| Module | Responsibility |
+|---|---|
+| `main.cpp` | Configures the hardware, initializes the FreeRTOS objects, creates the five tasks, and signals that startup is complete. |
+| `sensors.cpp` | Reads the DHT22 and LDR, checks whether each reading succeeded, and publishes the latest sample. |
+| `display.cpp` | Renders the selected page through the SSD1306 driver and turns the OLED on or off as the system changes state. |
+| `input.cpp` | Polls and debounces the encoder, determines rotation direction, and changes the selected page while the system is active. |
+| `motion.cpp` | Polls the PIR, tracks the time since motion, and applies the state transition decision. |
+| `alarm.cpp` | Checks temperature validity and thresholds and controls the buzzer. |
+| `system_state.cpp` | Decides the next `ACTIVE` or `INACTIVE` state from the current state, motion, and elapsed time. |
+| `rtos_objects.cpp` | Creates the queues, mutexes, and event group, and provides helpers for startup and application logging. |
+
+**FreeRTOS layer**
+
+`SensorTask` samples the DHT22 and LDR every two seconds. It puts the latest readings in one queue for `DisplayTask` and sends temperature and its validity flag through a separate queue to `AlarmTask`, which waits for a sample before deciding whether the buzzer should sound.
+
+`InputTask` updates the page selection under a mutex. `MotionTask` updates the motion and active flags in the event group, making the system inactive after 15 seconds without motion and reactivating it when the PIR detects motion. Both tasks can notify `DisplayTask`, as can `SensorTask`. On notification, `DisplayTask` reads the current state and either turns off the OLED or renders the selected page using the latest available data. Sampling and alarm checks continue during inactivity.
+
+Separate modules give hardware access and decision rules clear places to change. The native tests can exercise page navigation, alarm thresholds, and state transitions without peripherals. Separate tasks let the display respond to input or motion between sensor samples, while the display and alarm tasks can block until work arrives.
 
 ## FreeRTOS Architecture
 
