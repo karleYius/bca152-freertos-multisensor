@@ -21,7 +21,15 @@ The ESP32 provides the ADC for the light sensor, I²C for the OLED, and PWM for 
 
 ## Learning Objectives
 
-Practice periodic acquisition, task scheduling, queues, notifications, mutex protection, state transitions, decision-logic testing and verification on a simulated embedded target.
+- Set up and build an ESP32 firmware project with PlatformIO and ESP-IDF, then run it with the simulated circuit in Wokwi.
+- Read temperature, humidity, light, and motion sensors, handle rotary encoder input, and control an OLED and buzzer.
+- Organize firmware into modules and keep hardware-independent decisions separate from hardware drivers so they can be tested on a computer.
+- Create and manage FreeRTOS tasks, explain how priority and blocking affect scheduling, and sample sensors at regular intervals with `vTaskDelayUntil()`.
+- Pass sensor readings and alarm updates between tasks through queues, and use mutexes to protect shared state and serial output.
+- Use event groups to track system conditions and task notifications to wake the display task when an update is needed.
+- Implement an `ACTIVE`/`INACTIVE` state machine that enters inactivity after a timeout and returns to active mode on PIR motion.
+- Write and run automated Unity unit tests with PlatformIO and review static analysis findings from Cppcheck.
+- Use Git commits to track meaningful development milestones.
 
 ## System Architecture
 
