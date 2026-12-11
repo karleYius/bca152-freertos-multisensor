@@ -1,1 +1,165 @@
-# bca152-freertos-multisensor
+# Real-Time Multisensor Room Monitoring System
+
+## Project Overview
+
+An ESP32 room monitor built for BCA152 Microcontrollers Laboratory Activity 1 at Mindanao State University – Iligan Institute of Technology. It uses ESP-IDF, native FreeRTOS, PlatformIO and Wokwi.
+
+## Features
+
+Temperature, relative humidity, raw-scaled ambient light and motion are shown on four encoder-selectable OLED pages. The display sleeps after 15 seconds without PIR activity and wakes on motion. A separate task sounds a 2 kHz alarm below 18 °C or above 30 °C, including while the display sleeps.
+
+## Learning Objectives
+
+Practice periodic acquisition, task scheduling, queues, notifications, mutex protection, state transitions, decision-logic testing and verification on a simulated embedded target.
+
+## System Architecture
+
+```mermaid
+flowchart LR
+    DHT22 --> ESP32
+    LDR --> ESP32
+    PIR --> ESP32
+    Encoder --> ESP32
+    ESP32 --> OLED
+    ESP32 --> Buzzer
+```
+
+The ESP32 reads four input devices and drives the OLED and piezo. [Architecture source](docs/images/system.mmd)
+
+## FreeRTOS Architecture
+
+```mermaid
+flowchart LR
+    S[SensorTask] -->|sample overwrite| DQ[Display mailbox]
+    DQ -->|peek| D[DisplayTask]
+    S -->|temperature overwrite| AQ[Alarm mailbox]
+    AQ -->|receive| A[AlarmTask]
+    S -->|notify| D
+    I[InputTask] -->|notify| D
+    M[MotionTask] -->|notify| D
+    I -->|mode under mutex| X[Shared mode]
+    X --> D
+    M -->|ACTIVE and MOTION| E[Event group]
+    A -->|ALARM| E
+    E --> D
+    E --> I
+    A --> B[Buzzer]
+    D --> O[OLED]
+```
+
+Updates can coalesce while the two independent mailboxes preserve the latest available sample. [Task communication source](docs/images/task-communication.mmd)
+
+## Hardware Components
+
+ESP32 DevKitC V4, DHT22, photoresistor module, KY-040 encoder, PIR module, SSD1306 OLED and piezo buzzer. The circuit is defined in [diagram.json](diagram.json). **Wokwi circuit image pending** until captured from the simulator.
+
+## GPIO Pin Configuration
+
+| Device | ESP32 connection |
+|---|---|
+| DHT22 data | GPIO 4 |
+| LDR analog output | GPIO 34, ADC1 channel 6 |
+| SSD1306 | SDA 21, SCL 22, address 0x3C |
+| KY-040 | CLK 18, DT 19, SW 23 |
+| PIR output | GPIO 27 |
+| Piezo | Positive GPIO 25, negative GND |
+
+## Task Priorities
+
+| Task | Priority | Stack | Period or trigger | Scheduling reason |
+|---|---:|---:|---|---|
+| InputTask | 3 | 4096 B | 10 ms blocking poll | Capture encoder edges promptly |
+| MotionTask | 3 | 4096 B | 100 ms blocking poll | Respond to occupancy promptly |
+| SensorTask | 2 | 4096 B | 2 s absolute cadence | Respect the DHT22 acquisition interval |
+| AlarmTask | 2 | 4096 B | Block on temperature mailbox | Process each available update promptly |
+| DisplayTask | 1 | 4096 B | Block on direct notification | Allow sensing and input to preempt rendering |
+
+All five tasks are unpinned. Hardware initialization and all task creation complete before the startup event releases the tasks.
+
+## Queue Communication
+
+SensorTask overwrites two length-one queues. DisplayTask peeks at the current sample. AlarmTask waits on its own temperature and validity queue.
+
+## Mutex Protection
+
+InputTask writes the mode under the state mutex. DisplayTask copies the mode under the same mutex before doing I²C. The serial mutex coordinates application logs.
+
+## Event Groups
+
+STARTED releases tasks after setup. ACTIVE gates input and the OLED. MOTION reflects the sampled PIR level. ALARM records the commanded buzzer state.
+
+## Task Notifications
+
+SensorTask, InputTask and MotionTask notify DisplayTask when a sample, page or occupancy state changes. The display can then redraw from its latest snapshot without waiting for the next acquisition.
+
+## State Machine
+
+```mermaid
+stateDiagram-v2
+    [*] --> ACTIVE
+    ACTIVE --> INACTIVE: PIR low and 15 s elapsed
+    INACTIVE --> ACTIVE: PIR high
+```
+
+PIR high resets the timer. Sensing and alarms continue in both states. [State diagram source](docs/images/state-machine.mmd)
+
+## Repository Structure
+
+`src/` contains startup, tasks and decision logic. `include/` contains application headers. `drivers/` contains the DHT22 and SSD1306 C drivers. `test/test_monitor/` tests production decision logic. `docs/` contains verification and submission material.
+
+## Installation
+
+Open the repository in VS Code with PlatformIO and the Wokwi extension. Native tests also need a C/C++ compiler on PATH. On this workstation PlatformIO is available as `$env:USERPROFILE/.platformio/penv/Scripts/pio.exe`.
+
+## Building the Firmware
+
+```sh
+pio run -e esp32dev
+```
+
+The ESP32 environment uses Espressif32 6.12.0 and ESP-IDF 5.5.0. The board and SDK both specify 4 MB flash. The partition layout is unchanged.
+
+## Running Wokwi
+
+Build the firmware and run **Wokwi: Start Simulator** in VS Code. Rotate the encoder to change pages, change the sensor controls to exercise the displayed values, and trigger PIR motion to keep the OLED awake. **Finished-system screenshot pending.** [Wokwi PlatformIO guide](https://docs.wokwi.com/vscode/platformio)
+
+## Unit Testing
+
+```sh
+pio test -e native
+```
+
+The Unity suite passed all 17 cases covering alarm thresholds, validity, display navigation and occupancy transitions. See [unit test evidence](docs/unit-testing.md).
+
+## Static Code Analysis
+
+```sh
+pio check -e esp32dev
+pio check -e esp32dev --skip-packages
+```
+
+The reduced-scope run passed with 14 low-severity unused-function findings, each checked against its caller or task registration. The standard run failed on a toolchain-header parsing issue. See [static analysis findings](docs/static-analysis.md).
+
+## Functional Verification
+
+The user reports three successful hardware or simulator checks. Individual test IDs and evidence were unavailable. See the [functional test matrix](docs/functional-verification.md) and [verification checklist](docs/verification-checklist.md).
+
+## Fault Experiments
+
+The separate builds exercise removed input blocking, elevated input priority and disabled application log locking. The default firmware remains available while running isolated variants. Simulator observations are pending. See [fault procedures](docs/fault-experiments.md).
+
+## Engineering Decisions
+
+Latest-value queues prevent replay of inactive samples. Display notifications decouple page changes from acquisition. Invalid readings are marked unavailable and inhibit the audible alarm until a subsequent valid sample. DisplayTask owns OLED transactions after startup.
+
+## Limitations
+
+The light percentage is ADC full-scale, without lux calibration. The encoder button is wired but unused. Polling and debounce can miss very fast turns. DHT22 pulse decoding can be affected by target scheduling and electrical conditions. The project is a laboratory monitor.
+
+## Future Improvements
+
+Characterize input timing on physical hardware, calibrate light readings, and evaluate an interrupt-driven encoder if rapid rotation needs higher fidelity.
+
+## References
+
+Built for the BCA152 course at MSU-IIT. [ESP-IDF Programming Guide](https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32/) · [FreeRTOS documentation](https://www.freertos.org/Documentation) · [Wokwi piezo reference](https://docs.wokwi.com/parts/wokwi-buzzer)

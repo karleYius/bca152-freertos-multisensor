@@ -1,0 +1,16 @@
+flowchart LR
+    S[SensorTask] -->|overwrite| QD[Display mailbox]
+    S -->|overwrite| QA[Alarm mailbox]
+    QD -->|peek| D[DisplayTask]
+    QA -->|receive| A[AlarmTask]
+    S -->|notify| D
+    I[InputTask] -->|notify| D
+    M[MotionTask] -->|notify| D
+    I <-->|state mutex| X[Display mode]
+    X -->|state mutex| D
+    M -->|ACTIVE and MOTION| E[Event group]
+    A -->|ALARM| E
+    E --> D
+    E --> I
+    D --> OLED
+    A --> Buzzer

@@ -1,0 +1,4 @@
+stateDiagram-v2
+    [*] --> ACTIVE
+    ACTIVE --> INACTIVE: PIR low and 15 s since last motion
+    INACTIVE --> ACTIVE: PIR high
