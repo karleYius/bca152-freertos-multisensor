@@ -1,5 +1,7 @@
 # Real-Time Multisensor Room Monitoring System
 
+The ESP32 monitor samples room conditions, displays readings on an OLED, and sounds a piezo alarm when a valid temperature falls outside the normal range. Built for BCA152 Microcontrollers Laboratory Activity No. 1 at Mindanao State University – Iligan Institute of Technology, it uses ESP-IDF and native FreeRTOS, builds with PlatformIO, and runs in Wokwi. [Laboratory report](docs/laboratory-report.pdf)
+
 ## Project Overview
 
 An ESP32 room monitor built for BCA152 Microcontrollers Laboratory Activity 1 at Mindanao State University – Iligan Institute of Technology. It uses ESP-IDF, native FreeRTOS, PlatformIO and Wokwi.
@@ -49,11 +51,11 @@ flowchart LR
 
 Updates can coalesce while the two independent mailboxes preserve the latest available sample. [Task communication source](docs/images/task-communication.mmd)
 
-## Hardware Components
+## Hardware / Simulated Components
 
 ESP32 DevKitC V4, DHT22, photoresistor module, KY-040 encoder, PIR module, SSD1306 OLED and piezo buzzer. The circuit is defined in [diagram.json](diagram.json). **Wokwi circuit image pending** until captured from the simulator.
 
-## GPIO Pin Configuration
+## Pin Configuration
 
 | Device | ESP32 connection |
 |---|---|
@@ -64,7 +66,7 @@ ESP32 DevKitC V4, DHT22, photoresistor module, KY-040 encoder, PIR module, SSD13
 | PIR output | GPIO 27 |
 | Piezo | Positive GPIO 25, negative GND |
 
-## Task Priorities
+## Task Design
 
 | Task | Priority | Stack | Period or trigger | Scheduling reason |
 |---|---:|---:|---|---|
@@ -76,19 +78,21 @@ ESP32 DevKitC V4, DHT22, photoresistor module, KY-040 encoder, PIR module, SSD13
 
 All five tasks are unpinned. Hardware initialization and all task creation complete before the startup event releases the tasks.
 
-## Queue Communication
+## Inter-Task Communication
+
+### Queue Communication
 
 SensorTask overwrites two length-one queues. DisplayTask peeks at the current sample. AlarmTask waits on its own temperature and validity queue.
 
-## Mutex Protection
+### Mutex Protection
 
 InputTask writes the mode under the state mutex. DisplayTask copies the mode under the same mutex before doing I²C. The serial mutex coordinates application logs.
 
-## Event Groups
+### Event Groups
 
 STARTED releases tasks after setup. ACTIVE gates input and the OLED. MOTION reflects the sampled PIR level. ALARM records the commanded buzzer state.
 
-## Task Notifications
+### Task Notifications
 
 SensorTask, InputTask and MotionTask notify DisplayTask when a sample, page or occupancy state changes. The display can then redraw from its latest snapshot without waiting for the next acquisition.
 
@@ -107,11 +111,11 @@ PIR high resets the timer. Sensing and alarms continue in both states. [State di
 
 `src/` contains startup, tasks and decision logic. `include/` contains application headers. `drivers/` contains the DHT22 and SSD1306 C drivers. `test/test_monitor/` tests production decision logic. `docs/` contains verification and submission material.
 
-## Installation
+## Getting Started
 
 Open the repository in VS Code with PlatformIO and the Wokwi extension. Native tests also need a C/C++ compiler on PATH. On this workstation PlatformIO is available as `$env:USERPROFILE/.platformio/penv/Scripts/pio.exe`.
 
-## Building the Firmware
+## Building the Project
 
 ```sh
 pio run -e esp32dev
@@ -119,7 +123,7 @@ pio run -e esp32dev
 
 The ESP32 environment uses Espressif32 6.12.0 and ESP-IDF 5.5.0. The board and SDK both specify 4 MB flash. The partition layout is unchanged.
 
-## Running Wokwi
+## Running the Wokwi Simulation
 
 Build the firmware and run **Wokwi: Start Simulator** in VS Code. Rotate the encoder to change pages, change the sensor controls to exercise the displayed values, and trigger PIR motion to keep the OLED awake. **Finished-system screenshot pending.** [Wokwi PlatformIO guide](https://docs.wokwi.com/vscode/platformio)
 
@@ -144,7 +148,7 @@ The reduced-scope run passed with 14 low-severity unused-function findings, each
 
 The isolated Wokwi runs verified sensor updates, encoder navigation, and OLED sleep and PIR wake. The EX-03 run also verified alarm operation. Per-test evidence for the default firmware is tracked separately in the [functional test matrix](docs/functional-verification.md). See the [remaining verification checklist](docs/verification-checklist.md).
 
-## Fault Experiments
+### Fault Experiments
 
 - **EX-01, remove InputTask blocking.** Initial checks passed. The task watchdog later flagged IDLE1 while InputTask ran on CPU 1, and the simulator became unresponsive.
 - **EX-02, raise InputTask priority from 3 to 23.** The 10 ms delay remained in place. Functional checks passed, with no watchdog or unexpected reset observed in the recorded run.
@@ -164,6 +168,6 @@ The light percentage is ADC full-scale, without lux calibration. The encoder but
 
 Characterize input timing on physical hardware, calibrate light readings, and evaluate an interrupt-driven encoder if rapid rotation needs higher fidelity.
 
-## References
+## References and Acknowledgments
 
 Built for the BCA152 course at MSU-IIT. [ESP-IDF Programming Guide](https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32/) · [FreeRTOS documentation](https://www.freertos.org/Documentation) · [Wokwi piezo reference](https://docs.wokwi.com/parts/wokwi-buzzer)
