@@ -2,6 +2,8 @@
 
 Firmware references identify the implemented behavior. Unit evidence covers the pure decision logic. Every Wokwi test is pending against the final firmware. See [unit tests](unit-testing.md) and [simulator evidence matrix](functional-verification.md).
 
+Runtime observations on EX-02 and EX-03 support sensor updates, rotary navigation, OLED presentation, inactivity and PIR wake on those variants. EX-03 additionally supports alarm operation. The reported observations do not establish a separate temperature, humidity or light stimulus, both encoder directions, exact timeout timing, or threshold-boundary and invalid-reading tests on the default image. Default test rows remain pending until that evidence is recorded.
+
 | ID | Requirement | Module and function | Unit or source evidence | Functional evidence | Status |
 |---|---|---|---|---|---|
 | FR-01 | Measure temperature | `src/sensors.cpp` SensorTask, `drivers/dht22/dht22.c` `dht22_read` | Validity tests | FT-01, RG-05 | Implemented, runtime pending |
@@ -23,4 +25,5 @@ Firmware references identify the implemented behavior. Unit evidence covers the 
 | RT-07 | Operating state machine | `motionTask`, `nextSystemState`, ACTIVE bit | Native timeout, wake and precedence cases | FT-08–10 | Native logic passes, runtime pending |
 | EX-01 | Demonstrate the effect of removing InputTask blocking | `src/input.cpp` `LAB_FAULT_INPUT_NO_BLOCK` | Fault ELF omits the periodic delay | [Student observations and watchdog excerpt](fault-experiments.md#ex-01-runtime-evidence) | FAULT SUCCESSFULLY DEMONSTRATED |
 | EX-02 | Observe higher InputTask priority with blocking retained | `src/main.cpp` `LAB_FAULT_INPUT_HIGH_PRIORITY` | Fault ELF confirms priority 23 and 10 ms delay | [Student-confirmed recording review](fault-experiments.md#ex-02-runtime-evidence) | FUNCTIONAL CHECKS PASSED — NO WATCHDOG OBSERVED DURING RECORDED TEST |
+| EX-03 | Observe serial output without the application serial mutex | `src/rtos_objects.cpp` `LAB_FAULT_NO_SERIAL_MUTEX` | Fault ELF omits the serial semaphore take and give | [Student observations](fault-experiments.md#ex-03-runtime-evidence) | NO VISIBLE SERIAL CORRUPTION UNDER TESTED CONDITIONS |
 | Submission | Hackster.io publication | Waiver confirmed by the professor, as reported by the student | — | — | NOT REQUIRED — Waived by Professor |
