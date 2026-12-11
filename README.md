@@ -35,15 +35,45 @@ The ESP32 provides the ADC for the light sensor, I²C for the OLED, and PWM for 
 
 ```mermaid
 flowchart LR
-    DHT22 --> ESP32
-    LDR --> ESP32
-    PIR --> ESP32
-    Encoder --> ESP32
-    ESP32 --> OLED
-    ESP32 --> Buzzer
+    subgraph Inputs["Input hardware"]
+        DHT["DHT22 temperature and humidity"]
+        LDR["LDR light sensor"]
+        PIR["PIR motion sensor"]
+        Encoder["Rotary encoder"]
+    end
+
+    subgraph ESP32["ESP32 microcontroller (ESP-IDF and FreeRTOS)"]
+        Sensor["SensorTask"]
+        Motion["MotionTask"]
+        Input["InputTask"]
+        State["System state: ACTIVE and MOTION event bits"]
+        Page["Selected page (mutex protected)"]
+        DisplayQueue["Display sample queue"]
+        AlarmQueue["Temperature sample queue"]
+        Display["DisplayTask"]
+        Alarm["AlarmTask"]
+
+        Sensor --> DisplayQueue --> Display
+        Sensor --> AlarmQueue --> Alarm
+        Motion --> State --> Display
+        State -->|ACTIVE gates navigation| Input
+        Input --> Page --> Display
+    end
+
+    subgraph Outputs["Output hardware"]
+        OLED["SSD1306 OLED"]
+        Buzzer["Piezo buzzer"]
+    end
+
+    DHT --> Sensor
+    LDR --> Sensor
+    PIR --> Motion
+    Encoder --> Input
+    Display -->|I2C| OLED
+    Alarm -->|PWM| Buzzer
 ```
 
-The ESP32 gathers room readings and user input, then uses that information to update the display and control the alarm. [Architecture source](docs/images/system.mmd)
+*System architecture. The OLED shows the selected page when the system is active. Sensor, encoder, and motion updates request a redraw through task notifications. The alarm checks temperature samples from its own queue.* [Hardware overview diagram](docs/images/system.mmd)
 
 **Hardware layer**
 
