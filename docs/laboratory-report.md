@@ -4,7 +4,7 @@
 
 Mindanao State University – Iligan Institute of Technology
 
-**Draft for review. Final Wokwi and fault observations are pending.**
+**Submission copy. Student identification and original captures are pending.**
 
 Student details and section to be completed before submission.
 
@@ -62,9 +62,17 @@ InputTask keeps the established 10 ms poll, accepts debounced CLK falling edges 
 
 ## 5. Verification and Testing
 
-The submission ESP32 build passed with 12,748 bytes of RAM and 229,701 bytes of application flash. The Wokwi BIN embeds the matching ELF hash. The user reports three successful hardware or simulator checks. Individual test IDs, detailed observations and artifact provenance were unavailable. Three isolated mandatory fault images were verified against their matched ELFs. Their runtime effects remain pending.
+The submission ESP32 build passed with 12,748 bytes of RAM and 229,701 bytes of application flash. The Wokwi BIN embeds the matching ELF hash. The three fault images were built and checked separately from the default firmware.
 
-PlatformIO Native with Unity passed 17 of 17 tests, with exit status 0. Test builds link the same decision functions as the firmware. See [unit testing](unit-testing.md) for individual cases. [Functional verification](functional-verification.md) defines ten required tests and supplementary regression scenarios. [Fault experiments](fault-experiments.md) defines opt-in builds for missing blocking, elevated priority and missing serial protection. Actual Wokwi observations and restoration checks remain pending. Build and analyzer evidence is recorded in the handoff transcript.
+PlatformIO Native with Unity passed 17 of 17 tests, with exit status 0. The tests link the same decision functions as the firmware. See [unit testing](unit-testing.md) for individual cases.
+
+Student-observed runs on the isolated variants verified sensor updates, encoder navigation, and OLED sleep and PIR wake. EX-03 also verified temperature alarm operation. The [functional matrix](functional-verification.md) retains separate pending entries for default-image tests without individual evidence. Original captures and full serial logs were unavailable in the workspace. The EX-01 watchdog excerpt was preserved as text.
+
+| Experiment | Observed outcome |
+|---|---|
+| EX-01, removed input blocking | Initial functional checks passed. The watchdog flagged IDLE1 while InputTask ran on CPU 1. The simulator later became unresponsive. |
+| EX-02, priority 3 to 23 with 10 ms blocking | Functional checks and serial responsiveness were normal. The student corrected an earlier watchdog report after reviewing the recording. No watchdog or reset was observed. |
+| EX-03, bypassed serial mutex | Functional checks, including the alarm, passed. Serial output stayed normal. No watchdog warning, reset, or difference from normal firmware was reported. |
 
 ## 6. Static Code Analysis
 
@@ -74,11 +82,13 @@ Cppcheck 2.11 passed with package headers excluded. It reported 14 low-severity 
 
 The earlier 5 ms encoder setting yielded zero ticks at 100 Hz. The prior milestone corrected it to 10 ms. The former display path only drew after a queue receive, so navigation could wait for the next sample and prolonged inactivity left old samples queued. Notifications and overwrite mailboxes address both cases. A single mode mutex prevents a cross-core read/write race. An authoritative event group bit avoids a redundant state enum that could drift from the active bit. Two mailbox copies cost a small amount of memory and decouple consumers. Disabling the OLED controller reduces activity while the sensor and alarm paths remain available.
 
+The EX-01 watchdog evidence is consistent with the continuously runnable InputTask starving IDLE1. EX-02 showed that a high-priority task that blocks can leave time for other tasks to execute. EX-03 showed no visible corruption under the tested workload. The library may serialize individual writes, while the application mutex provides explicit coordination among callers. These results contain no CPU utilization or latency measurements.
+
 The DHT edge-capture wait is bounded but timing-sensitive. A physical deployment would verify pull-ups, ADC behavior, piezo current, waveform quality, response to missed samples and real scheduling. A production safety system would need a separate sensor-failure indicator and a defined fail-safe strategy.
 
 ## 8. Conclusion
 
-The lab design demonstrates how periodic acquisition, independent consumers, serialized shared access and event-driven rendering fit together on an ESP32. Host tests exercise the decisions, while simulator runs are required to establish end-to-end behavior and observe deliberate scheduling faults.
+The build and native unit suite verified the firmware and its decision logic. The fault runs showed the scheduling risk of a continuously runnable task and the importance of measuring synchronization effects under an actual workload. The remaining default-firmware evidence and original captures should be attached to the submission.
 
 ## Requirements traceability
 
@@ -96,7 +106,7 @@ The lab design demonstrates how periodic acquisition, independent consumers, ser
 | FR-10 | MotionTask, PIR wake | inactiveWithMotion, FT-10, RG-03 |
 | RT-01–07 | Startup, tasks, queues, mutexes, events, notifications and operating state | Build and source review, FT scenarios and EX-01–03 |
 
-Runtime verification of every row is pending. See the expanded [traceability matrix](requirements-traceability.md) for status, units and evidence links.
+The expanded [traceability matrix](requirements-traceability.md) distinguishes the observed fault-image checks from pending default-image evidence.
 
 ## References and acknowledgments
 

@@ -16,7 +16,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
 endobj
 6 0 obj
-<< /Length 3578 >>
+<< /Length 3587 >>
 stream
 BT /F2 13 Tf 52 780 Td (Real-Time Multisensor Room Monitoring System) Tj ET
 BT /F1 10 Tf 52 765 Td () Tj ET
@@ -24,7 +24,7 @@ BT /F1 10 Tf 52 750 Td (Laboratory Activity No. 1 · BCA152 Microcontrollers) Tj 
 BT /F1 10 Tf 52 735 Td () Tj ET
 BT /F1 10 Tf 52 720 Td (Mindanao State University – Iligan Institute of Technology) Tj ET
 BT /F1 10 Tf 52 705 Td () Tj ET
-BT /F1 10 Tf 52 690 Td (Draft for review. Final Wokwi and fault observations are pending.) Tj ET
+BT /F1 10 Tf 52 690 Td (Submission copy. Student identification and original captures are pending.) Tj ET
 BT /F1 10 Tf 52 675 Td () Tj ET
 BT /F1 10 Tf 52 660 Td (Student details and section to be completed before submission.) Tj ET
 BT /F1 10 Tf 52 645 Td () Tj ET
@@ -125,7 +125,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R >>
 endobj
 10 0 obj
-<< /Length 4208 >>
+<< /Length 4022 >>
 stream
 BT /F1 10 Tf 52 780 Td (SensorTask, InputTask and MotionTask directly notify DisplayTask. Notifications can) Tj ET
 BT /F1 10 Tf 52 765 Td (coalesce because the display renders current state instead of replaying every event.) Tj ET
@@ -153,26 +153,24 @@ BT /F1 10 Tf 52 450 Td () Tj ET
 BT /F2 13 Tf 52 435 Td (5. Verification and Testing) Tj ET
 BT /F1 10 Tf 52 420 Td () Tj ET
 BT /F1 10 Tf 52 405 Td (The submission ESP32 build passed with 12,748 bytes of RAM and 229,701 bytes of) Tj ET
-BT /F1 10 Tf 52 390 Td (application flash. The Wokwi BIN embeds the matching ELF hash. The user reports three) Tj ET
-BT /F1 10 Tf 52 375 Td (successful hardware or simulator checks. Individual test IDs, detailed observations and) Tj ET
-BT /F1 10 Tf 52 360 Td (artifact provenance were unavailable. Three isolated mandatory fault images were) Tj ET
-BT /F1 10 Tf 52 345 Td (verified against their matched ELFs. Their runtime effects remain pending.) Tj ET
-BT /F1 10 Tf 52 330 Td () Tj ET
-BT /F1 10 Tf 52 315 Td (PlatformIO Native with Unity passed 17 of 17 tests, with exit status 0. Test builds link) Tj ET
-BT /F1 10 Tf 52 300 Td (the same decision functions as the firmware. See unit testing for individual cases.) Tj ET
-BT /F1 10 Tf 52 285 Td (Functional verification defines ten required tests and supplementary regression) Tj ET
-BT /F1 10 Tf 52 270 Td (scenarios. Fault experiments defines opt-in builds for missing blocking, elevated) Tj ET
-BT /F1 10 Tf 52 255 Td (priority and missing serial protection. Actual Wokwi observations and restoration checks) Tj ET
-BT /F1 10 Tf 52 240 Td (remain pending. Build and analyzer evidence is recorded in the handoff transcript.) Tj ET
+BT /F1 10 Tf 52 390 Td (application flash. The Wokwi BIN embeds the matching ELF hash. The three fault images) Tj ET
+BT /F1 10 Tf 52 375 Td (were built and checked separately from the default firmware.) Tj ET
+BT /F1 10 Tf 52 360 Td () Tj ET
+BT /F1 10 Tf 52 345 Td (PlatformIO Native with Unity passed 17 of 17 tests, with exit status 0. The tests link) Tj ET
+BT /F1 10 Tf 52 330 Td (the same decision functions as the firmware. See unit testing for individual cases.) Tj ET
+BT /F1 10 Tf 52 315 Td () Tj ET
+BT /F1 10 Tf 52 300 Td (Student-observed runs on the isolated variants verified sensor updates, encoder) Tj ET
+BT /F1 10 Tf 52 285 Td (navigation, and OLED sleep and PIR wake. EX-03 also verified temperature alarm) Tj ET
+BT /F1 10 Tf 52 270 Td (operation. The functional matrix retains separate pending entries for default-image) Tj ET
+BT /F1 10 Tf 52 255 Td (tests without individual evidence. Original captures and full serial logs were) Tj ET
+BT /F1 10 Tf 52 240 Td (unavailable in the workspace. The EX-01 watchdog excerpt was preserved as text.) Tj ET
 BT /F1 10 Tf 52 225 Td () Tj ET
-BT /F1 10 Tf 52 210 Td () Tj ET
-BT /F2 13 Tf 52 195 Td (6. Static Code Analysis) Tj ET
-BT /F1 10 Tf 52 180 Td () Tj ET
-BT /F1 10 Tf 52 165 Td (Cppcheck 2.11 passed with package headers excluded. It reported 14 low-severity unused-) Tj ET
-BT /F1 10 Tf 52 150 Td (function findings, each contradicted by an application call site or task registration.) Tj ET
-BT /F1 10 Tf 52 135 Td (Standard analysis fails on the Xtensa GCC header parser issue. Scope, commands and) Tj ET
-BT /F1 10 Tf 52 120 Td (source evidence are in static-analysis.md. Manual review covered ownership, mutex) Tj ET
-BT /F1 10 Tf 52 105 Td (ordering, sample freshness, startup checks and blocking.) Tj ET
+BT /F1 10 Tf 52 210 Td (Experiment    Observed outcome) Tj ET
+BT /F1 10 Tf 52 195 Td (EX-01, removed input blocking    Initial functional checks passed. The watchdog flagged) Tj ET
+BT /F1 10 Tf 52 180 Td (IDLE1 while InputTask ran on CPU 1. The simulator later became unresponsive.) Tj ET
+BT /F1 10 Tf 52 165 Td (EX-02, priority 3 to 23 with 10 ms blocking    Functional checks and serial) Tj ET
+BT /F1 10 Tf 52 150 Td (responsiveness were normal. The student corrected an earlier watchdog report after) Tj ET
+BT /F1 10 Tf 52 135 Td (reviewing the recording. No watchdog or reset was observed.) Tj ET
 BT /F1 8 Tf 52 38 Td (BCA152 Laboratory Activity 1 | Draft for review | 3/5) Tj ET
 endstream
 endobj
@@ -180,54 +178,53 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 12 0 R >>
 endobj
 12 0 obj
-<< /Length 3707 >>
+<< /Length 3866 >>
 stream
-BT /F1 10 Tf 52 780 Td () Tj ET
-BT /F1 10 Tf 52 765 Td () Tj ET
-BT /F2 13 Tf 52 750 Td (7. Engineering Discussion) Tj ET
+BT /F1 10 Tf 52 780 Td (EX-03, bypassed serial mutex    Functional checks, including the alarm, passed. Serial) Tj ET
+BT /F1 10 Tf 52 765 Td (output stayed normal. No watchdog warning, reset, or difference from normal firmware was) Tj ET
+BT /F1 10 Tf 52 750 Td (reported.) Tj ET
 BT /F1 10 Tf 52 735 Td () Tj ET
-BT /F1 10 Tf 52 720 Td (The earlier 5 ms encoder setting yielded zero ticks at 100 Hz. The prior milestone) Tj ET
-BT /F1 10 Tf 52 705 Td (corrected it to 10 ms. The former display path only drew after a queue receive, so) Tj ET
-BT /F1 10 Tf 52 690 Td (navigation could wait for the next sample and prolonged inactivity left old samples) Tj ET
-BT /F1 10 Tf 52 675 Td (queued. Notifications and overwrite mailboxes address both cases. A single mode mutex) Tj ET
-BT /F1 10 Tf 52 660 Td (prevents a cross-core read/write race. An authoritative event group bit avoids a) Tj ET
-BT /F1 10 Tf 52 645 Td (redundant state enum that could drift from the active bit. Two mailbox copies cost a) Tj ET
-BT /F1 10 Tf 52 630 Td (small amount of memory and decouple consumers. Disabling the OLED controller reduces) Tj ET
-BT /F1 10 Tf 52 615 Td (activity while the sensor and alarm paths remain available.) Tj ET
+BT /F1 10 Tf 52 720 Td () Tj ET
+BT /F2 13 Tf 52 705 Td (6. Static Code Analysis) Tj ET
+BT /F1 10 Tf 52 690 Td () Tj ET
+BT /F1 10 Tf 52 675 Td (Cppcheck 2.11 passed with package headers excluded. It reported 14 low-severity unused-) Tj ET
+BT /F1 10 Tf 52 660 Td (function findings, each contradicted by an application call site or task registration.) Tj ET
+BT /F1 10 Tf 52 645 Td (Standard analysis fails on the Xtensa GCC header parser issue. Scope, commands and) Tj ET
+BT /F1 10 Tf 52 630 Td (source evidence are in static-analysis.md. Manual review covered ownership, mutex) Tj ET
+BT /F1 10 Tf 52 615 Td (ordering, sample freshness, startup checks and blocking.) Tj ET
 BT /F1 10 Tf 52 600 Td () Tj ET
-BT /F1 10 Tf 52 585 Td (The DHT edge-capture wait is bounded but timing-sensitive. A physical deployment would) Tj ET
-BT /F1 10 Tf 52 570 Td (verify pull-ups, ADC behavior, piezo current, waveform quality, response to missed) Tj ET
-BT /F1 10 Tf 52 555 Td (samples and real scheduling. A production safety system would need a separate sensor-) Tj ET
-BT /F1 10 Tf 52 540 Td (failure indicator and a defined fail-safe strategy.) Tj ET
-BT /F1 10 Tf 52 525 Td () Tj ET
-BT /F1 10 Tf 52 510 Td () Tj ET
-BT /F2 13 Tf 52 495 Td (8. Conclusion) Tj ET
-BT /F1 10 Tf 52 480 Td () Tj ET
-BT /F1 10 Tf 52 465 Td (The lab design demonstrates how periodic acquisition, independent consumers, serialized) Tj ET
-BT /F1 10 Tf 52 450 Td (shared access and event-driven rendering fit together on an ESP32. Host tests exercise) Tj ET
-BT /F1 10 Tf 52 435 Td (the decisions, while simulator runs are required to establish end-to-end behavior and) Tj ET
-BT /F1 10 Tf 52 420 Td (observe deliberate scheduling faults.) Tj ET
-BT /F1 10 Tf 52 405 Td () Tj ET
-BT /F1 10 Tf 52 390 Td () Tj ET
-BT /F2 13 Tf 52 375 Td (Requirements traceability) Tj ET
-BT /F1 10 Tf 52 360 Td () Tj ET
-BT /F1 10 Tf 52 345 Td (ID    Implementation    Verification) Tj ET
-BT /F1 10 Tf 52 330 Td (FR-01    SensorTask, DHT22    FT-01, RG-05) Tj ET
-BT /F1 10 Tf 52 315 Td (FR-02    SensorTask, DHT22    FT-02, RG-05) Tj ET
-BT /F1 10 Tf 52 300 Td (FR-03    SensorTask, ADC1    FT-03) Tj ET
-BT /F1 10 Tf 52 285 Td (FR-04    MotionTask, PIR    FT-08) Tj ET
-BT /F1 10 Tf 52 270 Td (FR-05    DisplayTask, SSD1306    FT-01–03, RG-06) Tj ET
-BT /F1 10 Tf 52 255 Td (FR-06    InputTask, navigation logic    Four navigation cases, FT-04–05) Tj ET
-BT /F1 10 Tf 52 240 Td (FR-07    AlarmTask, alarm logic, LEDC    Eight alarm cases, FT-06–07, RG-01, RG-05,) Tj ET
-BT /F1 10 Tf 52 225 Td (RG-07) Tj ET
-BT /F1 10 Tf 52 210 Td (FR-08    MotionTask, event group    State cases, FT-08–10) Tj ET
-BT /F1 10 Tf 52 195 Td (FR-09    MotionTask, tick deadline    activeBeforeTimeout, activeAtTimeout, FT-09) Tj ET
-BT /F1 10 Tf 52 180 Td (FR-10    MotionTask, PIR wake    inactiveWithMotion, FT-10, RG-03) Tj ET
-BT /F1 10 Tf 52 165 Td (RT-01–07    Startup, tasks, queues, mutexes, events, notifications and operating state) Tj ET
-BT /F1 10 Tf 52 150 Td (Build and source review, FT scenarios and EX-01–03) Tj ET
-BT /F1 10 Tf 52 135 Td () Tj ET
-BT /F1 10 Tf 52 120 Td (Runtime verification of every row is pending. See the expanded traceability matrix for) Tj ET
-BT /F1 10 Tf 52 105 Td (status, units and evidence links.) Tj ET
+BT /F1 10 Tf 52 585 Td () Tj ET
+BT /F2 13 Tf 52 570 Td (7. Engineering Discussion) Tj ET
+BT /F1 10 Tf 52 555 Td () Tj ET
+BT /F1 10 Tf 52 540 Td (The earlier 5 ms encoder setting yielded zero ticks at 100 Hz. The prior milestone) Tj ET
+BT /F1 10 Tf 52 525 Td (corrected it to 10 ms. The former display path only drew after a queue receive, so) Tj ET
+BT /F1 10 Tf 52 510 Td (navigation could wait for the next sample and prolonged inactivity left old samples) Tj ET
+BT /F1 10 Tf 52 495 Td (queued. Notifications and overwrite mailboxes address both cases. A single mode mutex) Tj ET
+BT /F1 10 Tf 52 480 Td (prevents a cross-core read/write race. An authoritative event group bit avoids a) Tj ET
+BT /F1 10 Tf 52 465 Td (redundant state enum that could drift from the active bit. Two mailbox copies cost a) Tj ET
+BT /F1 10 Tf 52 450 Td (small amount of memory and decouple consumers. Disabling the OLED controller reduces) Tj ET
+BT /F1 10 Tf 52 435 Td (activity while the sensor and alarm paths remain available.) Tj ET
+BT /F1 10 Tf 52 420 Td () Tj ET
+BT /F1 10 Tf 52 405 Td (The EX-01 watchdog evidence is consistent with the continuously runnable InputTask) Tj ET
+BT /F1 10 Tf 52 390 Td (starving IDLE1. EX-02 showed that a high-priority task that blocks can leave time for) Tj ET
+BT /F1 10 Tf 52 375 Td (other tasks to execute. EX-03 showed no visible corruption under the tested workload.) Tj ET
+BT /F1 10 Tf 52 360 Td (The library may serialize individual writes, while the application mutex provides) Tj ET
+BT /F1 10 Tf 52 345 Td (explicit coordination among callers. These results contain no CPU utilization or latency) Tj ET
+BT /F1 10 Tf 52 330 Td (measurements.) Tj ET
+BT /F1 10 Tf 52 315 Td () Tj ET
+BT /F1 10 Tf 52 300 Td (The DHT edge-capture wait is bounded but timing-sensitive. A physical deployment would) Tj ET
+BT /F1 10 Tf 52 285 Td (verify pull-ups, ADC behavior, piezo current, waveform quality, response to missed) Tj ET
+BT /F1 10 Tf 52 270 Td (samples and real scheduling. A production safety system would need a separate sensor-) Tj ET
+BT /F1 10 Tf 52 255 Td (failure indicator and a defined fail-safe strategy.) Tj ET
+BT /F1 10 Tf 52 240 Td () Tj ET
+BT /F1 10 Tf 52 225 Td () Tj ET
+BT /F2 13 Tf 52 210 Td (8. Conclusion) Tj ET
+BT /F1 10 Tf 52 195 Td () Tj ET
+BT /F1 10 Tf 52 180 Td (The build and native unit suite verified the firmware and its decision logic. The fault) Tj ET
+BT /F1 10 Tf 52 165 Td (runs showed the scheduling risk of a continuously runnable task and the importance of) Tj ET
+BT /F1 10 Tf 52 150 Td (measuring synchronization effects under an actual workload. The remaining default-) Tj ET
+BT /F1 10 Tf 52 135 Td (firmware evidence and original captures should be attached to the submission.) Tj ET
+BT /F1 10 Tf 52 120 Td () Tj ET
 BT /F1 8 Tf 52 38 Td (BCA152 Laboratory Activity 1 | Draft for review | 4/5) Tj ET
 endstream
 endobj
@@ -235,19 +232,38 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 14 0 R >>
 endobj
 14 0 obj
-<< /Length 873 >>
+<< /Length 2353 >>
 stream
-BT /F1 10 Tf 52 780 Td () Tj ET
+BT /F2 13 Tf 52 780 Td (Requirements traceability) Tj ET
 BT /F1 10 Tf 52 765 Td () Tj ET
-BT /F2 13 Tf 52 750 Td (References and acknowledgments) Tj ET
-BT /F1 10 Tf 52 735 Td () Tj ET
-BT /F1 10 Tf 52 720 Td (- Espressif, ESP-IDF Programming Guide 5.5, https://docs.espressif.com/projects/esp-) Tj ET
-BT /F1 10 Tf 52 705 Td (idf/en/v5.5/esp32/) Tj ET
-BT /F1 10 Tf 52 690 Td (- FreeRTOS documentation, https://www.freertos.org/Documentation) Tj ET
-BT /F1 10 Tf 52 675 Td (- Wokwi, Simulating PlatformIO Projects, https://docs.wokwi.com/vscode/platformio) Tj ET
-BT /F1 10 Tf 52 660 Td (- Wokwi, buzzer reference, https://docs.wokwi.com/parts/wokwi-buzzer) Tj ET
-BT /F1 10 Tf 52 645 Td (- Solomon Systech, SSD1306 controller datasheet. Prepared for the BCA152 laboratory at) Tj ET
-BT /F1 10 Tf 52 630 Td (MSU-IIT.) Tj ET
+BT /F1 10 Tf 52 750 Td (ID    Implementation    Verification) Tj ET
+BT /F1 10 Tf 52 735 Td (FR-01    SensorTask, DHT22    FT-01, RG-05) Tj ET
+BT /F1 10 Tf 52 720 Td (FR-02    SensorTask, DHT22    FT-02, RG-05) Tj ET
+BT /F1 10 Tf 52 705 Td (FR-03    SensorTask, ADC1    FT-03) Tj ET
+BT /F1 10 Tf 52 690 Td (FR-04    MotionTask, PIR    FT-08) Tj ET
+BT /F1 10 Tf 52 675 Td (FR-05    DisplayTask, SSD1306    FT-01–03, RG-06) Tj ET
+BT /F1 10 Tf 52 660 Td (FR-06    InputTask, navigation logic    Four navigation cases, FT-04–05) Tj ET
+BT /F1 10 Tf 52 645 Td (FR-07    AlarmTask, alarm logic, LEDC    Eight alarm cases, FT-06–07, RG-01, RG-05,) Tj ET
+BT /F1 10 Tf 52 630 Td (RG-07) Tj ET
+BT /F1 10 Tf 52 615 Td (FR-08    MotionTask, event group    State cases, FT-08–10) Tj ET
+BT /F1 10 Tf 52 600 Td (FR-09    MotionTask, tick deadline    activeBeforeTimeout, activeAtTimeout, FT-09) Tj ET
+BT /F1 10 Tf 52 585 Td (FR-10    MotionTask, PIR wake    inactiveWithMotion, FT-10, RG-03) Tj ET
+BT /F1 10 Tf 52 570 Td (RT-01–07    Startup, tasks, queues, mutexes, events, notifications and operating state) Tj ET
+BT /F1 10 Tf 52 555 Td (Build and source review, FT scenarios and EX-01–03) Tj ET
+BT /F1 10 Tf 52 540 Td () Tj ET
+BT /F1 10 Tf 52 525 Td (The expanded traceability matrix distinguishes the observed fault-image checks from) Tj ET
+BT /F1 10 Tf 52 510 Td (pending default-image evidence.) Tj ET
+BT /F1 10 Tf 52 495 Td () Tj ET
+BT /F1 10 Tf 52 480 Td () Tj ET
+BT /F2 13 Tf 52 465 Td (References and acknowledgments) Tj ET
+BT /F1 10 Tf 52 450 Td () Tj ET
+BT /F1 10 Tf 52 435 Td (- Espressif, ESP-IDF Programming Guide 5.5, https://docs.espressif.com/projects/esp-) Tj ET
+BT /F1 10 Tf 52 420 Td (idf/en/v5.5/esp32/) Tj ET
+BT /F1 10 Tf 52 405 Td (- FreeRTOS documentation, https://www.freertos.org/Documentation) Tj ET
+BT /F1 10 Tf 52 390 Td (- Wokwi, Simulating PlatformIO Projects, https://docs.wokwi.com/vscode/platformio) Tj ET
+BT /F1 10 Tf 52 375 Td (- Wokwi, buzzer reference, https://docs.wokwi.com/parts/wokwi-buzzer) Tj ET
+BT /F1 10 Tf 52 360 Td (- Solomon Systech, SSD1306 controller datasheet. Prepared for the BCA152 laboratory at) Tj ET
+BT /F1 10 Tf 52 345 Td (MSU-IIT.) Tj ET
 BT /F1 8 Tf 52 38 Td (BCA152 Laboratory Activity 1 | Draft for review | 5/5) Tj ET
 endstream
 endobj
@@ -260,16 +276,16 @@ xref
 0000000244 00000 n 
 0000000346 00000 n 
 0000000482 00000 n 
-0000004112 00000 n 
-0000004248 00000 n 
-0000008372 00000 n 
-0000008509 00000 n 
-0000012770 00000 n 
-0000012908 00000 n 
-0000016668 00000 n 
-0000016806 00000 n 
+0000004121 00000 n 
+0000004257 00000 n 
+0000008381 00000 n 
+0000008518 00000 n 
+0000012593 00000 n 
+0000012731 00000 n 
+0000016650 00000 n 
+0000016788 00000 n 
 trailer
 << /Size 15 /Root 1 0 R >>
 startxref
-17731
+19194
 %%EOF
