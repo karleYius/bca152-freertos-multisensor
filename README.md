@@ -10,7 +10,14 @@ The ESP32 provides the ADC for the light sensor, I²C for the OLED, and PWM for 
 
 ## Features
 
-Temperature, relative humidity, raw-scaled ambient light and motion are shown on four encoder-selectable OLED pages. The display sleeps after 15 seconds without PIR activity and wakes on motion. A separate task sounds a 2 kHz alarm below 18 °C or above 30 °C, including while the display sleeps.
+- **Temperature and humidity.** A DHT22 supplies temperature and relative humidity readings every two seconds.
+- **Ambient light.** The ESP32 ADC reads the photoresistor output and scales it to a relative percentage of the ADC range.
+- **PIR motion detection.** The monitor shows whether the PIR sensor currently detects motion.
+- **Rotary encoder navigation.** Turn the encoder in either direction to cycle through the four pages, with wraparound at both ends.
+- **SSD1306 OLED.** The I²C display presents Temperature, Humidity, Light, and Motion pages. A page change can trigger a redraw using the latest available readings.
+- **Temperature alarm.** A piezo buzzer sounds at 2 kHz when a valid reading is below 18 °C or above 30 °C. Both endpoints are within the normal range, and invalid readings suppress the alarm.
+- **Inactivity and wake.** After 15 seconds without PIR activity, the OLED turns off and navigation pauses. Motion wakes the display. Sampling and alarm evaluation continue while it sleeps.
+- **FreeRTOS multitasking.** Five tasks handle sensing, input, motion, display, and alarms. Two queues carry current samples, mutexes protect the shared display mode and application logs, event bits track system state, and task notifications request display updates.
 
 ## Learning Objectives
 
