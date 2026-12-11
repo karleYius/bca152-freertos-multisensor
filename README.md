@@ -142,11 +142,15 @@ The reduced-scope run passed with 14 low-severity unused-function findings, each
 
 ## Functional Verification
 
-The user reports three successful hardware or simulator checks. Individual test IDs and evidence were unavailable. See the [functional test matrix](docs/functional-verification.md) and [verification checklist](docs/verification-checklist.md).
+The isolated Wokwi runs verified sensor updates, encoder navigation, and OLED sleep and PIR wake. The EX-03 run also verified alarm operation. Per-test evidence for the default firmware is tracked separately in the [functional test matrix](docs/functional-verification.md). See the [remaining verification checklist](docs/verification-checklist.md).
 
 ## Fault Experiments
 
-The separate builds exercise removed input blocking, elevated input priority and disabled application log locking. The default firmware remains available while running isolated variants. Simulator observations are pending. See [fault procedures](docs/fault-experiments.md).
+- **EX-01, remove InputTask blocking.** Initial checks passed. The task watchdog later flagged IDLE1 while InputTask ran on CPU 1, and the simulator became unresponsive.
+- **EX-02, raise InputTask priority from 3 to 23.** The 10 ms delay remained in place. Functional checks passed, with no watchdog or unexpected reset observed in the recorded run.
+- **EX-03, bypass the application serial mutex.** Functional checks passed and serial output showed no visible corruption under the tested conditions. The logging library may serialize individual calls.
+
+See the [fault experiment record](docs/fault-experiments.md) for build evidence and student observations.
 
 ## Engineering Decisions
 
