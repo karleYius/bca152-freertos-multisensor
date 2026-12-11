@@ -4,7 +4,9 @@ The ESP32 monitor samples room conditions, displays readings on an OLED, and sou
 
 ## Project Overview
 
-An ESP32 room monitor built for BCA152 Microcontrollers Laboratory Activity 1 at Mindanao State University – Iligan Institute of Technology. It uses ESP-IDF, native FreeRTOS, PlatformIO and Wokwi.
+Room conditions can change while nobody is looking at the display. This project keeps sampling temperature, relative humidity, and ambient light while the OLED sleeps, and it can sound a temperature alarm during that time. When the PIR sensor detects motion, the OLED wakes so the user can browse the readings with the rotary encoder.
+
+The ESP32 provides the ADC for the light sensor, I²C for the OLED, and PWM for the piezo buzzer. FreeRTOS lets sensing, display, input, motion, and alarm tasks wait independently for their next sample or event. For example, a page change can request a redraw between sensor samples. Wokwi lets students exercise the same firmware with simulated sensor and encoder inputs before wiring a physical circuit.
 
 ## Features
 
