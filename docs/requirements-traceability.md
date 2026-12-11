@@ -21,3 +21,5 @@ Firmware references identify the implemented behavior. Unit evidence covers the 
 | RT-05 | Event groups | `rtos_objects.h`, startup and task modules | STARTED, ACTIVE, MOTION and ALARM bits | FT-08–10 | Implemented, runtime pending |
 | RT-06 | Direct notifications | InputTask, MotionTask and SensorTask notify DisplayTask | `xTaskNotifyGive` and `ulTaskNotifyTake` | FT-04, FT-08–10 | Implemented, runtime pending |
 | RT-07 | Operating state machine | `motionTask`, `nextSystemState`, ACTIVE bit | Native timeout, wake and precedence cases | FT-08–10 | Native logic passes, runtime pending |
+| EX-01 | Demonstrate the effect of removing InputTask blocking | `src/input.cpp` `LAB_FAULT_INPUT_NO_BLOCK` | Fault ELF omits the periodic delay | [Student observations and watchdog excerpt](fault-experiments.md#ex-01-runtime-evidence) | FAULT SUCCESSFULLY DEMONSTRATED |
+| Submission | Hackster.io publication | Waiver confirmed by the professor, as reported by the student | — | — | NOT REQUIRED — Waived by Professor |

@@ -25,3 +25,14 @@ Build `pio run -e esp32dev` and open the simulation using `diagram.json` and `wo
 | RG-07 | Set 31 °C with OLED asleep, then set 24 °C | Alarm sounds and clears while display stays asleep | Pending | PENDING | Audio and serial |
 
 Save the full circuit and one finished-system capture using the filenames in [the figure index](images/README.md).
+
+## Fault runtime evidence
+
+These observations were made on the isolated EX-01 image. The default FT and RG rows above retain their individual statuses.
+
+| Check | Actual observation | Status | Evidence |
+|---|---|---|---|
+| EX-01 initial sensor updates | Readings initially updated correctly. | PASS | Student observation |
+| EX-01 initial encoder | Navigation initially worked. | PASS | Student observation |
+| EX-01 sleep and wake | OLED inactivity sleep and PIR wake worked. | PASS | Student observation |
+| EX-01 extended execution | Task watchdog named IDLE1 on CPU 1, with InputTask running there. The simulator later became unresponsive. | FAULT SUCCESSFULLY DEMONSTRATED | [Student serial excerpt](fault-experiments.md#ex-01-runtime-evidence). Original logs and screenshots unavailable for inspection. |
