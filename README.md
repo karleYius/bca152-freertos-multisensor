@@ -131,7 +131,19 @@ Updates can coalesce while the two independent mailboxes preserve the latest ava
 
 ## Hardware / Simulated Components
 
-ESP32 DevKitC V4, DHT22, photoresistor module, KY-040 encoder, PIR module, SSD1306 OLED and piezo buzzer. The circuit is defined in [diagram.json](diagram.json). **Wokwi circuit image pending** until captured from the simulator.
+The room monitor runs as a seven-component Wokwi simulation. Simulated readings, signal timing, and device behavior can differ from those of a physical circuit. [Wokwi circuit definition](diagram.json)
+
+| Component | Purpose | How it is used |
+|---|---|---|
+| ESP32 DevKitC V4 | Main microcontroller | Runs ESP-IDF and FreeRTOS, reads the sensors and encoder, and drives both outputs. |
+| DHT22 | Temperature and relative humidity | Supplies both readings over one timed digital data line. |
+| Photoresistor (LDR) module | Ambient light | Sends an analog level that the firmware reports as a percentage of the ADC range. |
+| PIR motion sensor | Motion detection | Reports motion for the Motion page and the display sleep and wake logic. |
+| KY-040 rotary encoder | Page navigation | Turning the knob moves forward or backward through the four OLED pages. |
+| SSD1306 OLED | Visual output | Shows the selected reading or motion status and turns off during inactivity. |
+| Piezo buzzer | Audible temperature alarm | Sounds when a valid temperature falls outside the normal range. |
+
+**Wokwi circuit image pending** until captured from the simulator.
 
 ## Pin Configuration
 
