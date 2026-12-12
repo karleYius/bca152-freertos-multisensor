@@ -185,7 +185,14 @@ Giving the display and alarm their own tasks lets the encoder request a redraw b
 
 ### Queue Communication
 
-SensorTask overwrites two length-one queues. DisplayTask peeks at the current sample. AlarmTask waits on its own temperature and validity queue.
+`initRtosObjects()` creates both queues before task startup. Each holds one message. `SensorTask` publishes to both with `xQueueOverwrite()`, which copies the new message into the queue without waiting for space and replaces any unread message.
+
+| Queue | Message | Producer | Consumer and purpose | Read behavior |
+|---|---|---|---|---|
+| `monitor.displaySamples` | `SensorData` contains temperature, humidity, light percentage, and the `dhtValid` and `lightValid` flags. | `SensorTask` | `DisplayTask` reads the latest measurements for the selected OLED page. | After a notification, the active display calls `xQueuePeek(..., 0)`. It reads without blocking or removing the message, so a page change can reuse the same sample. |
+| `monitor.alarmSamples` | `TemperatureSample` contains temperature and a validity flag. | `SensorTask` | `AlarmTask` evaluates the temperature and controls the buzzer. | `xQueueReceive(..., portMAX_DELAY)` waits when the queue is empty and removes the message when received. |
+
+The queues give each consumer a consistent copy of its message without reading variables that the sensor task may be updating. Separate queues let the alarm consume temperature independently of OLED redraws. Each consumer gets the latest available sample, and older samples can be replaced when a consumer falls behind.
 
 ### Mutex Protection
 
