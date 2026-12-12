@@ -108,7 +108,9 @@ A **Running** task is executing on a CPU core. A **Ready** task can execute when
 
 Priority determines which eligible ready task gets CPU time first. Delays and incoming work determine how often a task becomes ready. For example, `InputTask` and `MotionTask` share priority 3 but poll at different rates. A high-priority task that stays ready can keep lower-priority work off a core. The polling delays and event-driven waits in the normal firmware give lower-priority tasks and the idle tasks opportunities to run.
 
-`SensorTask` uses `vTaskDelayUntil()` to schedule readings on a two-second cadence, measured against the previous scheduled wake time. Input and motion use short blocking delays between polls. Queues carry sensor samples, mutexes protect the selected page and application logs, and event bits signal startup and track operating conditions. Task notifications wake the display when data, page selection, or motion state changes.
+Calling `vTaskDelay()` blocks the current task for a number of ticks counted from the call. `InputTask` and `MotionTask` use it between polls, so the time spent checking each input adds to the interval between checks. `SensorTask` uses `vTaskDelayUntil()` to schedule each two-second wake time from the previous scheduled wake time. This keeps ordinary variations in sample-processing time from accumulating as drift. When the delay expires, the task becomes ready and runs when the scheduler can dispatch it.
+
+Tasks also block when work is unavailable. At startup all five wait for the startup event bit. After startup, `AlarmTask` waits on an empty temperature queue, and `DisplayTask` waits for a notification when there are no pending updates. These waits give other tasks CPU time that continuous polling would use. Mutexes protect the selected page and application logs, and event bits track operating conditions.
 
 ```mermaid
 flowchart LR
