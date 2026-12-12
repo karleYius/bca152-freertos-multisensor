@@ -112,26 +112,7 @@ Calling `vTaskDelay()` blocks the current task for a number of ticks counted fro
 
 Tasks also block when work is unavailable. At startup all five wait for the startup event bit. After startup, `AlarmTask` waits on an empty temperature queue, and `DisplayTask` waits for a notification when there are no pending updates. These waits give other tasks CPU time that continuous polling would use. Mutexes protect the selected page and application logs, and event bits track operating conditions.
 
-```mermaid
-flowchart LR
-    S[SensorTask] -->|sample overwrite| DQ[Display mailbox]
-    DQ -->|peek| D[DisplayTask]
-    S -->|temperature overwrite| AQ[Alarm mailbox]
-    AQ -->|receive| A[AlarmTask]
-    S -->|notify| D
-    I[InputTask] -->|notify| D
-    M[MotionTask] -->|notify| D
-    I -->|mode under mutex| X[Shared mode]
-    X --> D
-    M -->|ACTIVE and MOTION| E[Event group]
-    A -->|ALARM| E
-    E --> D
-    E --> I
-    A --> B[Buzzer]
-    D --> O[OLED]
-```
-
-Updates can coalesce while the two independent mailboxes preserve the latest available sample. [Task communication source](docs/images/task-communication.mmd)
+The [task communication diagram](#task-notifications) shows how the tasks exchange samples and coordinate updates.
 
 ## Hardware / Simulated Components
 
@@ -217,6 +198,30 @@ The normal firmware creates two FreeRTOS mutexes. For both, `xSemaphoreTake(...,
 `SensorTask` calls `xTaskNotifyGive()` after publishing a sample. `InputTask` calls it after changing pages, and `MotionTask` calls it when the sampled PIR level or activity state changes. All three notify `DisplayTask`, which waits in `ulTaskNotifyTake(pdTRUE, portMAX_DELAY)`. Pending notifications can be handled together in one display update.
 
 Event bits hold conditions, and a notification tells the display to check for work. The measurement values themselves travel through queues. This lets a page change or motion event update the OLED between sensor samples.
+
+```mermaid
+flowchart LR
+    S["SensorTask"] -->|overwrite| DQ["displaySamples queue"]
+    DQ -->|peek| D["DisplayTask"]
+    S -->|overwrite| AQ["alarmSamples queue"]
+    AQ -->|receive| A["AlarmTask"]
+
+    I["InputTask"] -.->|write selected page| SM["stateMutex"]
+    SM -.->|protects page read| D
+    M["MotionTask"] -.->|set or clear ACTIVE and MOTION| E["events group"]
+    A -.->|set or clear ALARM| E
+    E -.->|read ACTIVE and MOTION| D
+    E -.->|read ACTIVE| I
+    E -.->|read current state and PIR status| M
+
+    S -.->|notify after sample| D
+    I -.->|notify after page change| D
+    M -.->|notify after motion or state change| D
+
+    S & I & M & D & A -.-> L["serialMutex in logMessage"]
+```
+
+*FreeRTOS task communication. Solid arrows show sample transfer through queues. Dotted arrows show protected access, event-bit operations, and display notifications. All five tasks also wait for the STARTED bit before entering their main loops.*
 
 ## State Machine
 
