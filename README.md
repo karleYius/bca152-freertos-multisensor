@@ -102,6 +102,12 @@ Separate modules give hardware access and decision rules clear places to change.
 
 ## FreeRTOS Architecture
 
+The ESP32 firmware uses native FreeRTOS through ESP-IDF. `SensorTask`, `DisplayTask`, `InputTask`, `MotionTask`, and `AlarmTask` have independent work and waiting periods. A single sequential loop would have to manage all five schedules explicitly. With FreeRTOS, the encoder and PIR can be checked while sensing waits for its next sample, and the display and alarm can respond as updates arrive.
+
+A **Running** task is executing on a CPU core. A **Ready** task can execute when the scheduler selects it. A **Blocked** task is waiting for a delay to expire or for an event such as a queue message or notification. Priority affects which ready tasks the scheduler runs first. In the normal firmware, input and motion have the highest application priorities, while OLED rendering has the lowest. A blocked task leaves CPU time available for other work.
+
+`SensorTask` uses `vTaskDelayUntil()` to schedule readings on a two-second cadence, measured against the previous scheduled wake time. Input and motion use short blocking delays between polls. Queues carry sensor samples, mutexes protect the selected page and application logs, and event bits signal startup and track operating conditions. Task notifications wake the display when data, page selection, or motion state changes.
+
 ```mermaid
 flowchart LR
     S[SensorTask] -->|sample overwrite| DQ[Display mailbox]
