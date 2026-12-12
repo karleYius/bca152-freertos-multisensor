@@ -232,7 +232,11 @@ stateDiagram-v2
     INACTIVE --> ACTIVE: PIR high
 ```
 
-PIR high resets the timer. Sensing and alarms continue in both states. [State diagram source](docs/images/state-machine.mmd)
+The system starts in **ACTIVE** when `app_main()` releases the five tasks. In this state, `DisplayTask` renders the selected OLED page when notified, and `InputTask` accepts encoder turns for navigation. In **INACTIVE**, `DisplayTask` turns off the OLED and `InputTask` stops applying encoder turns to the page selection. The ESP32 continues running its tasks, including sensor sampling and alarm evaluation.
+
+`MotionTask` starts its inactivity timer when it is released at startup. On each PIR poll, a high reading updates the last-motion tick. While the PIR stays low, the task measures elapsed time from that tick, or from startup if there has been no motion. The next poll that finds the PIR low and at least 15 seconds elapsed changes ACTIVE to INACTIVE. A high reading while INACTIVE returns the system to ACTIVE. Encoder turns do not reset the timer.
+
+`MotionTask` applies the decision from `nextSystemState()` by updating the event group and notifying `DisplayTask`. On reactivation, the display refreshes the selected page from the latest available data before turning the OLED back on. [State diagram source](docs/images/state-machine.mmd)
 
 ## Repository Structure
 
