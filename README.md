@@ -227,10 +227,12 @@ flowchart LR
 
 ```mermaid
 stateDiagram-v2
-    [*] --> ACTIVE
-    ACTIVE --> INACTIVE: PIR low and 15 s elapsed
-    INACTIVE --> ACTIVE: PIR high
+    [*] --> ACTIVE: Startup
+    ACTIVE --> INACTIVE: PIR low and at least 15 s since the last high reading or startup
+    INACTIVE --> ACTIVE: PIR detects motion
 ```
+
+*Activity state machine. The PIR controls when the OLED and page navigation are available. Sensor sampling and alarm evaluation continue in both states.*
 
 The system starts in **ACTIVE** when `app_main()` releases the five tasks. In this state, `DisplayTask` renders the selected OLED page when notified, and `InputTask` accepts encoder turns for navigation. In **INACTIVE**, `DisplayTask` turns off the OLED and `InputTask` stops applying encoder turns to the page selection. The ESP32 continues running its tasks, including sensor sampling and alarm evaluation.
 
@@ -240,11 +242,50 @@ The system starts in **ACTIVE** when `app_main()` releases the five tasks. In th
 
 ## Repository Structure
 
-`src/` contains startup, tasks and decision logic. `include/` contains application headers. `drivers/` contains the DHT22 and SSD1306 C drivers. `test/test_monitor/` tests production decision logic. `docs/` contains verification and submission material.
+```text
+bca152-freertos-multisensor/
+├── CMakeLists.txt
+├── platformio.ini
+├── diagram.json
+├── wokwi.toml
+├── README.md
+├── include/
+├── src/
+│   ├── CMakeLists.txt
+│   ├── main.cpp
+│   ├── sensors.cpp
+│   ├── display.cpp
+│   ├── input.cpp
+│   ├── motion.cpp
+│   ├── alarm.cpp
+│   ├── system_state.cpp
+│   └── rtos_objects.cpp
+├── drivers/
+│   ├── dht22/
+│   └── ssd1306/
+├── test/test_monitor/
+│   └── test_main.cpp
+├── tools/
+│   └── Prepare-WokwiFault.ps1
+└── docs/
+    └── images/
+```
+
+`src/` holds startup, peripheral tasks, and application decisions. `rtos_objects.cpp` defines the shared FreeRTOS objects. The application interfaces live in `include/`, and the DHT22 and SSD1306 C drivers live in `drivers/`. Native tests in `test/test_monitor/` exercise the production decision functions. `docs/` holds verification records, diagram sources, and the laboratory report. The root `diagram.json` defines the Wokwi circuit, and `wokwi.toml` points to the firmware.
 
 ## Getting Started
 
-Open the repository in VS Code with PlatformIO and the Wokwi extension. Native tests also need a C/C++ compiler on PATH. On this workstation PlatformIO is available as `$env:USERPROFILE/.platformio/penv/Scripts/pio.exe`.
+Install Git and Visual Studio Code. Install the **PlatformIO IDE** extension in VS Code and add the **Wokwi Simulator** extension for the simulation. To run native tests, also install a host C/C++ toolchain with `gcc` and `g++` available on your PATH.
+
+Clone the repository and open the project folder in VS Code.
+
+```sh
+git clone https://github.com/karleYius/bca152-freertos-multisensor.git
+cd bca152-freertos-multisensor
+code .
+```
+
+If the `code` command is unavailable, use **File → Open Folder** and select the folder containing `platformio.ini`. Run the PlatformIO commands below from that folder in the PlatformIO terminal. The first build resolves and downloads the ESP32 platform, framework, and toolchain packages configured by the project.
 
 ## Building the Project
 
@@ -252,11 +293,21 @@ Open the repository in VS Code with PlatformIO and the Wokwi extension. Native t
 pio run -e esp32dev
 ```
 
-The ESP32 environment uses Espressif32 6.12.0 and ESP-IDF 5.5.0. The board and SDK both specify 4 MB flash. The partition layout is unchanged.
+`esp32dev` is the default environment, so `pio run` selects it as well. It uses the `esp32dev` board with Espressif32 6.12.0 and ESP-IDF 5.5.0. The firmware calls native ESP-IDF and FreeRTOS APIs. The separate `native` environment runs host tests.
+
+A successful firmware build ends with PlatformIO reporting `SUCCESS` for `esp32dev`. The application BIN and ELF are generated at `.pio/build/esp32dev/firmware.bin` and `.pio/build/esp32dev/firmware.elf`.
 
 ## Running the Wokwi Simulation
 
-Build the firmware and run **Wokwi: Start Simulator** in VS Code. Rotate the encoder to change pages, change the sensor controls to exercise the displayed values, and trigger PIR motion to keep the OLED awake. **Finished-system screenshot pending.** [Wokwi PlatformIO guide](https://docs.wokwi.com/vscode/platformio)
+1. Open the project folder in VS Code and run `pio run -e esp32dev`. Check that the BIN and ELF match the paths in `wokwi.toml`.
+2. Open the Command Palette and select **Wokwi: Start Simulator**. View the simulator serial output in its terminal. The project uses 115200 baud. [Wokwi PlatformIO guide](https://docs.wokwi.com/vscode/platformio)
+3. Select the DHT22 and adjust temperature and humidity. Select the photoresistor and adjust the simulated light level. Allow a two-second sampling interval after each change and check the corresponding OLED pages.
+4. Turn the KY-040 one step at a time to cycle through Temperature, Humidity, Light, and Motion. If the OLED is off, select the PIR and click **Simulate Motion** to wake it. To exercise inactivity, let the PIR return low and wait for at least 15 seconds to elapse since the last high reading. Then trigger motion again. [Wokwi PIR reference](https://docs.wokwi.com/parts/wokwi-pir-motion-sensor)
+5. Set the DHT22 to 31 °C or 17 °C and check that the buzzer sounds after the next valid sample. Set it back to 24 °C and check that the sound stops. The valid normal range includes both 18 °C and 30 °C.
+
+Wokwi supplies simulated inputs. The light page shows a relative ADC percentage, and simulated timing and audio can differ from physical hardware. See the [functional verification matrix](docs/functional-verification.md) for the default firmware checks still awaiting individual evidence.
+
+**Finished-system screenshot pending.**
 
 ## Unit Testing
 
@@ -264,7 +315,15 @@ Build the firmware and run **Wokwi: Start Simulator** in VS Code. Rotate the enc
 pio test -e native
 ```
 
-The Unity suite passed all 17 cases covering alarm thresholds, validity, display navigation and occupancy transitions. See [unit test evidence](docs/unit-testing.md).
+The PlatformIO `native` environment builds the production decision functions and runs them on the host with Unity. The latest verified run passed all **17 tests**.
+
+| Function | Cases | Checks |
+|---|---:|---|
+| `evaluateTemperature()`, `evaluateMeasurement()` | 8 | Below, within, and above the alarm range, both inclusive limits, and valid versus invalid readings. |
+| `nextDisplayMode()`, `previousDisplayMode()` | 4 | Forward and reverse page selection, with wraparound in both directions. |
+| `nextSystemState()` | 5 | Just before and at the timeout, remaining inactive without motion, waking on motion, and motion taking precedence at the timeout. |
+
+These tests make boundary behavior repeatable without peripherals. GPIO timing, task scheduling, and actual OLED and buzzer output require runtime checks. [Unit test evidence](docs/unit-testing.md)
 
 ## Static Code Analysis
 
@@ -273,7 +332,14 @@ pio check -e esp32dev
 pio check -e esp32dev --skip-packages
 ```
 
-The reduced-scope run passed with 14 low-severity unused-function findings, each checked against its caller or task registration. The standard run failed on a toolchain-header parsing issue. See [static analysis findings](docs/static-analysis.md).
+PlatformIO runs Cppcheck to flag suspicious code for review without executing the firmware. The recorded runs used Cppcheck 2.11, with project filters covering `src/`, `include/`, and `drivers/`. Run the first command for the standard check and the second to reproduce the package-excluded check.
+
+| Recorded run | Result |
+|---|---|
+| Standard check | Exited with code 1. The verbose diagnostic identified a parse failure in Xtensa GCC's `bits/c++config.h`. |
+| Package-excluded check | Exited with code 0. Reported 14 low-severity `unusedFunction` findings and zero medium- or high-severity findings. Both relocated drivers were included. |
+
+Each finding was reviewed against an application call site or a FreeRTOS task registration. The review required no firmware changes or suppressions. The package-excluded run has limited header coverage, and the standard parser failure remains unresolved. [Static analysis findings](docs/static-analysis.md)
 
 ## Functional Verification
 
