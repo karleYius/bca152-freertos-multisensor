@@ -147,14 +147,19 @@ The room monitor runs as a seven-component Wokwi simulation. Simulated readings,
 
 ## Pin Configuration
 
-| Device | ESP32 connection |
-|---|---|
-| DHT22 data | GPIO 4 |
-| LDR analog output | GPIO 34, ADC1 channel 6 |
-| SSD1306 | SDA 21, SCL 22, address 0x3C |
-| KY-040 | CLK 18, DT 19, SW 23 |
-| PIR output | GPIO 27 |
-| Piezo | Positive GPIO 25, negative GND |
+| Component | Signal | ESP32 GPIO | Purpose |
+|---|---|---:|---|
+| DHT22 | Data | 4 | Sends the start pulse and reads the timed digital response on the same line. |
+| Photoresistor (LDR) | AO | 34 | Reads the analog level through ADC1 channel 6. |
+| PIR motion sensor | OUT | 27 | Reads a digital high when motion is detected. |
+| KY-040 rotary encoder | CLK | 18 | Detects falling edges on this digital input. |
+| KY-040 rotary encoder | DT | 19 | Reads this digital input at a CLK falling edge to determine direction. |
+| KY-040 rotary encoder | SW | 23 | Wired and configured as a pull-up input. The firmware leaves the button unused. |
+| SSD1306 OLED | SDA | 21 | Carries I²C data. |
+| SSD1306 OLED | SCL | 22 | Carries the I²C clock. |
+| Piezo buzzer | PWM | 25 | Drives the buzzer with a 2 kHz digital PWM signal. The other terminal connects to ground. |
+
+The SSD1306 uses I²C address `0x3C`.
 
 ## Task Design
 
