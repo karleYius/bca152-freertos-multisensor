@@ -203,11 +203,20 @@ The normal firmware creates two FreeRTOS mutexes. For both, `xSemaphoreTake(...,
 
 ### Event Groups
 
-STARTED releases tasks after setup. ACTIVE gates input and the OLED. MOTION reflects the sampled PIR level. ALARM records the commanded buzzer state.
+`initRtosObjects()` creates one event group, `monitor.events`. Its bits represent current conditions that multiple tasks can check independently.
+
+| Bit | Meaning | Set and clear behavior | Readers or waiters |
+|---|---|---|---|
+| `EVENT_STARTED` | Hardware and task setup is complete. | `app_main()` sets it after creating all five tasks. It stays set. | All five tasks wait for it via `waitForStartup()`, which leaves the bit set. |
+| `EVENT_ACTIVE` | Navigation and OLED display are enabled. | `app_main()` sets the initial state. `MotionTask` sets it on detected motion and clears it when the inactivity timeout is reached. | `MotionTask` reads the current state for transition decisions. `InputTask` checks it before accepting turns, and `DisplayTask` checks it to decide whether to render or turn off the OLED. |
+| `EVENT_MOTION` | The latest PIR check detected motion. | `MotionTask` sets it when the PIR is high and clears it when the PIR returns low. | `MotionTask` checks the previous level to detect changes. `DisplayTask` uses it on the Motion page. |
+| `EVENT_ALARM` | The buzzer has been commanded to sound. | `AlarmTask` sets it when the buzzer starts and clears it when the buzzer stops. | The current firmware has no reader or waiter for this bit. |
 
 ### Task Notifications
 
-SensorTask, InputTask and MotionTask notify DisplayTask when a sample, page or occupancy state changes. The display can then redraw from its latest snapshot without waiting for the next acquisition.
+`SensorTask` calls `xTaskNotifyGive()` after publishing a sample. `InputTask` calls it after changing pages, and `MotionTask` calls it when the sampled PIR level or activity state changes. All three notify `DisplayTask`, which waits in `ulTaskNotifyTake(pdTRUE, portMAX_DELAY)`. Pending notifications can be handled together in one display update.
+
+Event bits hold conditions, and a notification tells the display to check for work. The measurement values themselves travel through queues. This lets a page change or motion event update the OLED between sensor samples.
 
 ## State Machine
 
