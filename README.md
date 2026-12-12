@@ -196,7 +196,10 @@ The queues give each consumer a consistent copy of its message without reading v
 
 ### Mutex Protection
 
-InputTask writes the mode under the state mutex. DisplayTask copies the mode under the same mutex before doing I²C. The serial mutex coordinates application logs.
+The normal firmware creates two FreeRTOS mutexes. For both, `xSemaphoreTake(..., portMAX_DELAY)` waits if another task owns the mutex, and `xSemaphoreGive()` releases it. A task that is waiting for ownership leaves CPU time available for other work.
+
+- **`monitor.stateMutex`** protects the selected page in `monitor.mode`. `InputTask` holds it while reading and changing the page, and `DisplayTask` holds it while copying the page. This prevents an unsynchronized read while the encoder updates the selection. The display releases the mutex before rendering over I²C, so encoder navigation does not have to wait for the OLED transfer to finish.
+- **`monitor.serialMutex`** serializes calls to `logMessage()` from all five tasks and the startup code. The helper holds the mutex across `vprintf()` so one application log call can finish before another starts. This avoids overlapping writes through the helper. EX-03 bypassed this mutex and showed no visible corruption in the recorded run.
 
 ### Event Groups
 
