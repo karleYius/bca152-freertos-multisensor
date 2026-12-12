@@ -163,15 +163,17 @@ The SSD1306 uses I²C address `0x3C`.
 
 ## Task Design
 
-| Task | Priority | Stack | Period or trigger | Scheduling reason |
-|---|---:|---:|---|---|
-| InputTask | 3 | 4096 B | 10 ms blocking poll | Capture encoder edges promptly |
-| MotionTask | 3 | 4096 B | 100 ms blocking poll | Respond to occupancy promptly |
-| SensorTask | 2 | 4096 B | 2 s absolute cadence | Respect the DHT22 acquisition interval |
-| AlarmTask | 2 | 4096 B | Block on temperature mailbox | Process each available update promptly |
-| DisplayTask | 1 | 4096 B | Block on direct notification | Allow sensing and input to preempt rendering |
+| Task | Responsibility | Priority | Trigger / period | Blocking behavior |
+|---|---|---:|---|---|
+| `SensorTask` | Reads the DHT22 and LDR and publishes measurements with validity flags. | 2 | Every 2 s | Uses `vTaskDelayUntil()` to maintain the DHT22 sampling cadence. |
+| `DisplayTask` | Renders the selected OLED page and handles display sleep and wake. | 1 | Notification after a sensor sample, page change, or motion or activity change | Waits on `ulTaskNotifyTake()`. Its lower priority lets input and sampling take precedence when they are ready. |
+| `InputTask` | Polls and debounces the encoder and changes pages while the system is active. | 3 | Polls with a 10 ms delay between checks | Calls `vTaskDelay()` between polls so encoder checks stay frequent and other tasks have CPU time. |
+| `MotionTask` | Polls the PIR and updates motion status and the inactivity state. | 3 | Polls with a 100 ms delay between checks | Calls `vTaskDelay()` between polls, checking for wake-up and timeout without polling continuously. |
+| `AlarmTask` | Evaluates each received temperature sample and updates the buzzer. | 2 | Temperature sample available | Waits on `xQueueReceive()` so it can run when a sample is published. |
 
-All five tasks are unpinned. Hardware initialization and all task creation complete before the startup event releases the tasks.
+The table describes the normal firmware. All five tasks are unpinned and have 4096-byte stacks. Each waits for the startup event before beginning its work.
+
+Giving the display and alarm their own tasks lets the encoder request a redraw between samples and lets temperature checks continue while the OLED sleeps. The sensor task can keep its sampling schedule without handling page navigation or writing to the OLED.
 
 ## Inter-Task Communication
 
