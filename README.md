@@ -104,7 +104,9 @@ Separate modules give hardware access and decision rules clear places to change.
 
 The ESP32 firmware uses native FreeRTOS through ESP-IDF. `SensorTask`, `DisplayTask`, `InputTask`, `MotionTask`, and `AlarmTask` have independent work and waiting periods. A single sequential loop would have to manage all five schedules explicitly. With FreeRTOS, the encoder and PIR can be checked while sensing waits for its next sample, and the display and alarm can respond as updates arrive.
 
-A **Running** task is executing on a CPU core. A **Ready** task can execute when the scheduler selects it. A **Blocked** task is waiting for a delay to expire or for an event such as a queue message or notification. Priority affects which ready tasks the scheduler runs first. In the normal firmware, input and motion have the highest application priorities, while OLED rendering has the lowest. A blocked task leaves CPU time available for other work.
+A **Running** task is executing on a CPU core. A **Ready** task can execute when the scheduler selects it. A **Blocked** task is waiting for a delay to expire or for an event such as a queue message or notification.
+
+Priority determines which eligible ready task gets CPU time first. Delays and incoming work determine how often a task becomes ready. For example, `InputTask` and `MotionTask` share priority 3 but poll at different rates. A high-priority task that stays ready can keep lower-priority work off a core. The polling delays and event-driven waits in the normal firmware give lower-priority tasks and the idle tasks opportunities to run.
 
 `SensorTask` uses `vTaskDelayUntil()` to schedule readings on a two-second cadence, measured against the previous scheduled wake time. Input and motion use short blocking delays between polls. Queues carry sensor samples, mutexes protect the selected page and application logs, and event bits signal startup and track operating conditions. Task notifications wake the display when data, page selection, or motion state changes.
 
@@ -172,6 +174,8 @@ The SSD1306 uses I²C address `0x3C`.
 | `AlarmTask` | Evaluates each received temperature sample and updates the buzzer. | 2 | Temperature sample available | Waits on `xQueueReceive()` so it can run when a sample is published. |
 
 The table describes the normal firmware. All five tasks are unpinned and have 4096-byte stacks. Each waits for the startup event before beginning its work.
+
+At priority 3, encoder polling can catch short transitions and PIR polling can respond promptly to motion. `SensorTask` and `AlarmTask` use priority 2 because sensing follows a two-second cadence and alarm evaluation only has work when a sample arrives. `DisplayTask` uses priority 1 because an OLED redraw can tolerate a short delay while input, sampling, and alarm evaluation run.
 
 Giving the display and alarm their own tasks lets the encoder request a redraw between samples and lets temperature checks continue while the OLED sleeps. The sensor task can keep its sampling schedule without handling page navigation or writing to the OLED.
 
