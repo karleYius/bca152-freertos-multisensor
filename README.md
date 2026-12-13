@@ -128,7 +128,7 @@ The room monitor runs as a seven-component Wokwi simulation. Simulated readings,
 | SSD1306 OLED | Visual output | Shows the selected reading or motion status and turns off during inactivity. |
 | Piezo buzzer | Audible temperature alarm | Sounds when a valid temperature falls outside the normal range. |
 
-**Wokwi circuit image pending** until captured from the simulator.
+**Wokwi circuit image pending.** The capture should show the ESP32, all six peripherals, and their connections. Expected file `docs/images/wokwi-circuit.png`.
 
 ## Pin Configuration
 
@@ -307,7 +307,7 @@ A successful firmware build ends with PlatformIO reporting `SUCCESS` for `esp32d
 
 Wokwi supplies simulated inputs. The light page shows a relative ADC percentage, and simulated timing and audio can differ from physical hardware. See the [functional verification matrix](docs/functional-verification.md) for the default firmware checks still awaiting individual evidence.
 
-**Finished-system screenshot pending.**
+**Finished-system screenshot pending.** The capture should show the running Wokwi circuit with a valid reading on the OLED. Expected file `docs/images/finished-system.png`.
 
 ## Unit Testing
 
@@ -343,28 +343,60 @@ Each finding was reviewed against an application call site or a FreeRTOS task re
 
 ## Functional Verification
 
-The isolated Wokwi runs verified sensor updates, encoder navigation, and OLED sleep and PIR wake. The EX-03 run also verified alarm operation. Per-test evidence for the default firmware is tracked separately in the [functional test matrix](docs/functional-verification.md). See the [remaining verification checklist](docs/verification-checklist.md).
+These manual checks are for the default firmware in Wokwi. The 17 passing native tests cover decision logic. Student observations from isolated fault variants are recorded below, and individual default-firmware observations are still pending. [Functional test matrix](docs/functional-verification.md)
+
+| Test ID | Test scenario | Expected behavior | Recorded observation | Result |
+|---|---|---|---|---|
+| FT-01 | Set the DHT22 to 26 °C | Temperature page shows 26.0 °C. | Not recorded | Pending |
+| FT-02 | Set DHT22 humidity to 65% | Humidity page shows 65.0%. | Not recorded | Pending |
+| FT-03 | Change the simulated illumination | Light page shows a different ADC percentage. | Not recorded | Pending |
+| FT-04 | Turn clockwise from Temperature | OLED shows Humidity. | Not recorded | Pending |
+| FT-05 | Turn counterclockwise from Humidity | OLED shows Temperature. | Not recorded | Pending |
+| FT-06 | Set the temperature to 31 °C | Buzzer sounds and serial output reports a high-temperature alarm. | Not recorded | Pending |
+| FT-07 | Return to 24 °C while the alarm sounds | Buzzer stops and serial output reports normal temperature. | Not recorded | Pending |
+| FT-08 | Trigger the PIR on the Motion page | OLED reports motion and the system is ACTIVE. | Not recorded | Pending |
+| FT-09 | Let 15 seconds elapse since the last PIR high reading | System enters INACTIVE and turns off the OLED. | Not recorded | Pending |
+| FT-10 | Trigger the PIR while INACTIVE | System returns to ACTIVE and the OLED shows the selected page with current data. | Not recorded | Pending |
+
+The default-firmware checks still need individual observations tied to the firmware BIN, along with the supplemental regression checks and both simulator captures. [Verification checklist](docs/verification-checklist.md)
 
 ### Fault Experiments
 
-- **EX-01, remove InputTask blocking.** Initial checks passed. The task watchdog later flagged IDLE1 while InputTask ran on CPU 1, and the simulator became unresponsive.
-- **EX-02, raise InputTask priority from 3 to 23.** The 10 ms delay remained in place. Functional checks passed, with no watchdog or unexpected reset observed in the recorded run.
-- **EX-03, bypass the application serial mutex.** Functional checks passed and serial output showed no visible corruption under the tested conditions. The logging library may serialize individual calls.
+Each experiment ran in an isolated Wokwi project with one temporary build flag. The default `esp32dev` configuration has none of these flags, and the root Wokwi configuration points to the normal BIN and ELF. Returning to the root project restores the normal delay, priority, and logging mutex.
 
-See the [fault experiment record](docs/fault-experiments.md) for build evidence and student observations.
+| Experiment | Modification | Actual observation | Engineering explanation |
+|---|---|---|---|
+| EX-01 — Remove blocking | `LAB_FAULT_INPUT_NO_BLOCK` skips the 10 ms delay in `InputTask`. | Initial sensor, encoder, and OLED sleep and wake checks worked. The task watchdog later named `IDLE1` while `InputTask` ran on CPU 1. The simulator subsequently became unresponsive. | A frequently runnable higher-priority task can deny CPU time to idle work on the same core. The watchdog excerpt is consistent with starvation. |
+| EX-02 — Increase priority | `LAB_FAULT_INPUT_HIGH_PRIORITY` raises `InputTask` from priority 3 to 23 and retains the delay. | Sensor, encoder, and OLED sleep and wake checks worked. The reviewed run showed normal serial responsiveness and no watchdog warning or unexpected reset. | A high-priority task can preempt more work when ready. Its retained delay lets lower-priority tasks run between polls. |
+| EX-03 — Remove serial mutex | `LAB_FAULT_NO_SERIAL_MUTEX` bypasses `monitor.serialMutex` around `vprintf()`. | Sensor, encoder, OLED sleep and wake, and alarm checks worked. The student reported no visible serial interleaving or corruption. | Lower-level output may serialize individual calls. The application mutex still gives each call exclusive access to the logging helper under concurrent use. |
+
+The runtime results are based on student observations, including the EX-01 watchdog excerpt and the student's review of the EX-02 recording. [Fault experiment record](docs/fault-experiments.md)
 
 ## Engineering Decisions
 
-Latest-value queues prevent replay of inactive samples. Display notifications decouple page changes from acquisition. Invalid readings are marked unavailable and inhibit the audible alarm until a subsequent valid sample. DisplayTask owns OLED transactions after startup.
+- **Task boundaries and priorities.** Native ESP-IDF FreeRTOS APIs let the five tasks wait independently. Encoder and motion polling get priority over display rendering, while the alarm waits for a temperature sample.
+- **Data and signals.** Single-slot queues keep memory use fixed and give the display and alarm the latest available reading. A slow consumer may skip older samples. Mutexes protect page selection and application logging, and the display releases the page mutex before I²C work. Event bits hold system conditions, while notifications let page changes and motion request a redraw between samples.
+- **Inactivity and testable logic.** The ACTIVE/INACTIVE state machine controls display availability while sampling and alarm evaluation continue. Separating the navigation, alarm, and transition rules from peripheral code lets the native Unity tests check the same decisions used on the ESP32.
+- **Build and simulation workflow.** PlatformIO selects the ESP-IDF firmware or host-test environment. Wokwi lets developers vary sensor inputs and observe task interactions before testing a physical circuit.
 
 ## Limitations
 
-The light percentage is ADC full-scale, without lux calibration. The encoder button is wired but unused. Polling and debounce can miss very fast turns. DHT22 pulse decoding can be affected by target scheduling and electrical conditions. The project is a laboratory monitor.
+- Verification is primarily Wokwi-based. Physical sensor accuracy, electrical behavior, timing, and power consumption still need measurement. Inactivity turns off the OLED while the ESP32 continues running its tasks.
+- Light readings are percentages of the ADC range without lux calibration. The temperature alarm uses fixed thresholds of 18 °C and 30 °C.
+- The encoder button is wired and unused. Polling and debounce can miss fast turns, and DHT22 pulse decoding is sensitive to scheduling and electrical conditions.
+- Default-firmware manual evidence and both simulator captures are pending. Full Cppcheck coverage remains limited by the Xtensa header parse failure.
 
 ## Future Improvements
 
-Characterize input timing on physical hardware, calibrate light readings, and evaluate an interrupt-driven encoder if rapid rotation needs higher fidelity.
+- Test a physical ESP32 circuit over longer runs, measure response times and current draw, and compare the results with Wokwi.
+- Calibrate the light sensor against a reference meter and check DHT22 readings against a reference instrument.
+- Evaluate interrupt-driven encoder input for fast turns and use the push button to configure alarm thresholds.
+- Measure the trade-off between reduced sampling during inactivity and alarm response time. Add timestamped logging to support longer reliability tests.
 
 ## References and Acknowledgments
 
-Built for the BCA152 course at MSU-IIT. [ESP-IDF Programming Guide](https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32/) · [FreeRTOS documentation](https://www.freertos.org/Documentation) · [Wokwi piezo reference](https://docs.wokwi.com/parts/wokwi-buzzer)
+Developed for the BCA152 Microcontrollers Laboratory Activity No. 1 at Mindanao State University – Iligan Institute of Technology. The project uses the Unity test framework through PlatformIO and includes C drivers for the DHT22 and SSD1306. [Laboratory report](docs/laboratory-report.pdf) · [DHT22 driver](drivers/dht22/dht22.c) · [SSD1306 driver](drivers/ssd1306/ssd1306.c)
+
+- ESP32 peripheral APIs and task programming. [ESP-IDF Programming Guide](https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32/) · [FreeRTOS documentation](https://www.freertos.org/Documentation/02-Kernel/07-Books-and-manual/01-RTOS_book)
+- Project setup, build environments, and testing. [PlatformIO documentation](https://docs.piolabs.com/)
+- Simulator setup and peripheral models. [Wokwi PlatformIO guide](https://docs.wokwi.com/vscode/platformio) · [DHT22](https://docs.wokwi.com/parts/wokwi-dht22) · [SSD1306](https://docs.wokwi.com/parts/board-ssd1306) · [Piezo buzzer](https://docs.wokwi.com/parts/wokwi-buzzer)
