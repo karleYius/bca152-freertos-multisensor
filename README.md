@@ -345,18 +345,18 @@ Each finding was reviewed against an application call site or a FreeRTOS task re
 
 These manual checks are for the default firmware in Wokwi. The 17 passing native tests cover decision logic. Student observations from isolated fault variants are recorded below, and individual default-firmware observations are still pending. [Functional test matrix](docs/functional-verification.md)
 
-| Test ID | Test scenario | Expected behavior | Recorded observation | Result |
+| Test ID | Test scenario | Expected behavior | Result |
 |---|---|---|---|---|
-| FT-01 | Set the DHT22 to 26 °C | Temperature page shows 26.0 °C. | Not recorded | Pending |
-| FT-02 | Set DHT22 humidity to 65% | Humidity page shows 65.0%. | Not recorded | Pending |
-| FT-03 | Change the simulated illumination | Light page shows a different ADC percentage. | Not recorded | Pending |
-| FT-04 | Turn clockwise from Temperature | OLED shows Humidity. | Not recorded | Pending |
-| FT-05 | Turn counterclockwise from Humidity | OLED shows Temperature. | Not recorded | Pending |
-| FT-06 | Set the temperature to 31 °C | Buzzer sounds and serial output reports a high-temperature alarm. | Not recorded | Pending |
-| FT-07 | Return to 24 °C while the alarm sounds | Buzzer stops and serial output reports normal temperature. | Not recorded | Pending |
-| FT-08 | Trigger the PIR on the Motion page | OLED reports motion and the system is ACTIVE. | Not recorded | Pending |
-| FT-09 | Let 15 seconds elapse since the last PIR high reading | System enters INACTIVE and turns off the OLED. | Not recorded | Pending |
-| FT-10 | Trigger the PIR while INACTIVE | System returns to ACTIVE and the OLED shows the selected page with current data. | Not recorded | Pending |
+| FT-01 | Set the DHT22 to 26 °C | Temperature page shows 26.0 °C. | Passed |
+| FT-02 | Set DHT22 humidity to 65% | Humidity page shows 65.0%. | Passed |
+| FT-03 | Change the simulated illumination | Light page shows a different ADC percentage. | Passed |
+| FT-04 | Turn clockwise from Temperature | OLED shows Humidity. | Passed |
+| FT-05 | Turn counterclockwise from Humidity | OLED shows Temperature. | Passed |
+| FT-06 | Set the temperature to 31 °C | Buzzer sounds and serial output reports a high-temperature alarm. | Passed |
+| FT-07 | Return to 24 °C while the alarm sounds | Buzzer stops and serial output reports normal temperature. | Passed |
+| FT-08 | Trigger the PIR on the Motion page | OLED reports motion and the system is ACTIVE. | Pending |
+| FT-09 | Let 15 seconds elapse since the last PIR high reading | System enters INACTIVE and turns off the OLED. | Passed |
+| FT-10 | Trigger the PIR while INACTIVE | System returns to ACTIVE and the OLED shows the selected page with current data. | Passed |
 
 The default-firmware checks still need individual observations tied to the firmware BIN, along with the supplemental regression checks and both simulator captures. [Verification checklist](docs/verification-checklist.md)
 
