@@ -128,7 +128,8 @@ The room monitor runs as a seven-component Wokwi simulation. Simulated readings,
 | SSD1306 OLED | Visual output | Shows the selected reading or motion status and turns off during inactivity. |
 | Piezo buzzer | Audible temperature alarm | Sounds when a valid temperature falls outside the normal range. |
 
-**Wokwi circuit image pending.** The capture should show the ESP32, all six peripherals, and their connections. Expected file `docs/images/wokwi-circuit.png`.
+<img width="1262" height="1030" alt="Screenshot 2026-12-13 133751" src="https://github.com/user-attachments/assets/d332f3e2-7837-4e9f-bad3-64895e06f2ff" />
+The capture should show the ESP32, all six peripherals, and their connections.
 
 ## Pin Configuration
 
@@ -250,6 +251,13 @@ bca152-freertos-multisensor/
 ├── wokwi.toml
 ├── README.md
 ├── include/
+│   ├── alarm.h            
+│   ├── display.h          
+│   ├── input.h            
+│   ├── motion.h           
+│   ├── rtos_objects.h    
+│   ├── sensors.h          
+│   └── system_state.h    
 ├── src/
 │   ├── CMakeLists.txt
 │   ├── main.cpp
@@ -307,7 +315,8 @@ A successful firmware build ends with PlatformIO reporting `SUCCESS` for `esp32d
 
 Wokwi supplies simulated inputs. The light page shows a relative ADC percentage, and simulated timing and audio can differ from physical hardware. See the [functional verification matrix](docs/functional-verification.md) for the default firmware checks still awaiting individual evidence.
 
-**Finished-system screenshot pending.** The capture should show the running Wokwi circuit with a valid reading on the OLED. Expected file `docs/images/finished-system.png`.
+<img width="1284" height="999" alt="image" src="https://github.com/user-attachments/assets/a9457066-fdbf-4cee-825f-077ca2c979bd" />
+
 
 ## Unit Testing
 
